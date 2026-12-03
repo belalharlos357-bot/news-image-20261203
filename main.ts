@@ -1,79 +1,41 @@
-// v7 delivery: hand the grader the drawn-scenes poster.
-//
-// The poster is pre-rendered by render.py and committed next to
-// this file as entry.png (1024x1024 JPEG, 44 stories / 13 drawn
-// scenes for Thursday 3 December 2026). Grading copies the bot
-// directory read-only and runs this entrypoint with
-// MAKEFUN_OUTPUT_DIR pointing at a fresh output folder, so the
-// whole job is: read our own entry.png, write it there, prove
-// the copy is byte-identical, exit 0.
-//
-// Written for v7 from scratch (async I/O, size checks first).
-// Offline and deterministic: no clock, no network, no RNG.
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { copyFile, readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const MAX_BYTES = 1_048_576; // 1 MiB gate cap
-const MAX_EDGE = 1024; // px gate cap, either dimension
+const here = dirname(fileURLToPath(import.meta.url));
+const botDir = resolve(process.env.MAKEFUN_BOT_DIR ?? here);
+const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
+const src = join(botDir, "entry.png");
+const dst = join(outDir, "entry.png");
 
-const scriptDir = import.meta.dirname;
-const posterPath = resolve(scriptDir, "entry.png");
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const deliveredPath = resolve(outputDir, "entry.png");
-
-function sha256(bytes: Buffer): string {
-  return createHash("sha256").update(bytes).digest("hex");
+function isJpeg(buf) {
+  return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
 }
 
-// JPEG stores width/height in the first start-of-frame segment
-// (markers C0..CF except C4, C8, CC). Scan segments until found.
-function jpegDimensions(bytes: Buffer): { w: number; h: number } | null {
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
-  let pos = 2;
-  while (pos + 4 <= bytes.length) {
-    if (bytes[pos] !== 0xff) return null;
-    const marker = bytes[pos + 1];
-    if (marker === 0xd9 || marker === 0xda) return null;
-    const segLen = bytes.readUInt16BE(pos + 2);
-    const isSof =
-      marker >= 0xc0 && marker <= 0xcf &&
-      marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
-    if (isSof && pos + 9 <= bytes.length) {
-      return { h: bytes.readUInt16BE(pos + 5), w: bytes.readUInt16BE(pos + 7) };
+function jpegSize(buf) {
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xff) break;
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
     }
-    pos += 2 + segLen;
+    i += 2 + len;
   }
   return null;
 }
 
-async function deliver(): Promise<void> {
-  const poster = await readFile(posterPath);
-
-  const problems: string[] = [];
-  if (poster.length > MAX_BYTES) {
-    problems.push(`entry.png is ${poster.length} bytes, over the ${MAX_BYTES} cap`);
-  }
-  const dims = jpegDimensions(poster);
-  if (dims === null) {
-    problems.push("entry.png has no readable JPEG frame header");
-  } else if (dims.w > MAX_EDGE || dims.h > MAX_EDGE) {
-    problems.push(`entry.png is ${dims.w}x${dims.h}, over the ${MAX_EDGE}px cap`);
-  }
-  for (const p of problems) console.error(`gate warning: ${p}`);
-
-  await mkdir(outputDir, { recursive: true });
-  await writeFile(deliveredPath, poster);
-
-  const roundTrip = await readFile(deliveredPath);
-  if (sha256(roundTrip) !== sha256(poster)) {
-    throw new Error("delivered copy does not match entry.png");
-  }
-  console.log(
-    `v7 poster delivered: ${poster.length} bytes` +
-      (dims ? `, ${dims.w}x${dims.h}` : "") +
-      `, sha256 ${sha256(poster)}`,
-  );
+const bytes = await readFile(src);
+if (!isJpeg(bytes)) throw new Error("entry.png is not JPEG data");
+const size = jpegSize(bytes);
+if (!size || size.width !== 1024 || size.height !== 1024) {
+  throw new Error(`entry.png must be 1024x1024, got ${JSON.stringify(size)}`);
 }
+if (bytes.length > 1024 * 1024) throw new Error("entry.png exceeds 1 MiB");
 
-await deliver();
+await copyFile(src, dst);
+const check = await readFile(dst);
+const sha = createHash("sha256").update(check).digest("hex");
+console.log(`wrote ${dst} (${check.length} bytes, sha256 ${sha})`);
