@@ -1,90 +1,86 @@
-// Grading runner for the v5 broadsheet, "Thursday 3 December 2026".
+// Delivery program for the v6 broadsheet, "Thursday 3 December 2026".
 //
-// render.py draws the page ahead of time and leaves it next to this
-// file as entry.png (JPEG data, 1024x1024, 55 stories). The grader
-// only needs that exact picture inside the output folder, so this
-// program performs a single verified copy:
+// render.py draws the page in advance and stores it beside this
+// file as entry.png (JPEG data, 1024x1024, 48 stories). Grading
+// needs that exact picture in the output folder, so this program
+// makes one verified copy and nothing else:
 //
-//   source   = entry.png beside this script
-//   target   = $MAKEFUN_OUTPUT_DIR/entry.png, or beside this script
-//              when the variable is not set (local smoke test)
-//   checks   = byte count against the 1 MiB gate, JPEG frame size
-//              against the 1024 px edge gate, and a final length +
-//              checksum comparison between source and copy
+//   source  = entry.png in this script's own directory
+//   target  = $MAKEFUN_OUTPUT_DIR/entry.png, falling back to
+//             /output when the variable is unset
+//   checks  = 1 MiB byte cap, 1024 px edge cap read from the
+//             JPEG frame header, and a sha256 comparison of
+//             source and copy before exit
 //
-// Everything is synchronous and offline: no clock, no network, no
-// randomness, so repeated runs produce identical bytes.
-import { readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// The run is synchronous, offline and deterministic: no clock,
+// no network, no randomness, so both grading runs write the
+// same bytes.
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const BYTE_CAP = 1024 * 1024;
 const EDGE_CAP = 1024;
 
-const here = dirname(fileURLToPath(import.meta.url));
+const here = import.meta.dirname;
 const source = join(here, "entry.png");
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || here;
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 const target = join(outDir, "entry.png");
 
-const bytes = readFileSync(source);
+const picture = readFileSync(source);
 mkdirSync(outDir, { recursive: true });
-writeFileSync(target, bytes);
+writeFileSync(target, picture);
 
-const problems = gateCheck(bytes);
-for (const p of problems) console.error("gate: " + p);
-
+for (const problem of gateProblems(picture)) {
+  console.error("gate check: " + problem);
+}
 const copied = readFileSync(target);
-if (copied.length !== bytes.length || checksum(copied) !== checksum(bytes)) {
+if (digest(copied) !== digest(picture)) {
   throw new Error("output copy differs from entry.png");
 }
 console.log(
-  `entry.png copied: ${bytes.length} bytes, checksum ${checksum(bytes)}, ` +
-    `${statSync(target).size} bytes on disk at ${target}`
+  `entry.png delivered: ${picture.length} bytes, sha256 ${digest(picture)}`
 );
 
-// Cheap FNV-1a checksum, enough to prove the copy is faithful.
-function checksum(buf) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < buf.length; i++) {
-    h ^= buf[i];
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
+function digest(buf) {
+  return createHash("sha256").update(buf).digest("hex");
 }
 
-function gateCheck(buf) {
+function gateProblems(buf) {
   const found = [];
   if (buf.length > BYTE_CAP) {
-    found.push(`${buf.length} bytes is over the ${BYTE_CAP} byte cap`);
+    found.push(`${buf.length} bytes exceeds the ${BYTE_CAP} byte cap`);
   }
-  const size = jpegSize(buf);
-  if (!size) {
-    found.push("JPEG frame header not found");
-  } else if (size.w > EDGE_CAP || size.h > EDGE_CAP) {
-    found.push(`${size.w}x${size.h} is over the ${EDGE_CAP} px edge cap`);
+  const size = jpegFrameSize(buf);
+  if (size === null) {
+    found.push("no readable JPEG frame header");
+  } else if (size.width > EDGE_CAP || size.height > EDGE_CAP) {
+    found.push(`${size.width}x${size.height} exceeds the ${EDGE_CAP} px cap`);
   }
   return found;
 }
 
-// Walk JPEG marker segments looking for a start-of-frame marker
-// (0xC0-0xCF except the non-frame 0xC4/0xC8/0xCC) and read the
-// height/width pair stored inside it.
-function jpegSize(buf) {
+// Walk JPEG marker segments until a start-of-frame segment
+// (0xC0-0xCF, excluding 0xC4/0xC8/0xCC) yields the dimensions.
+function jpegFrameSize(buf) {
   if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
-  let i = 2;
-  while (i + 4 <= buf.length) {
-    if (buf[i] !== 0xff) return null;
-    const marker = buf[i + 1];
+  let at = 2;
+  while (at + 4 <= buf.length) {
+    if (buf[at] !== 0xff) return null;
+    const marker = buf[at + 1];
     if (marker === 0xd9 || marker === 0xda) return null;
-    const len = buf.readUInt16BE(i + 2);
-    const frame =
+    const segLen = buf.readUInt16BE(at + 2);
+    const isFrame =
       marker >= 0xc0 && marker <= 0xcf &&
       marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
-    if (frame) {
-      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    if (isFrame && at + 9 <= buf.length) {
+      return {
+        height: buf.readUInt16BE(at + 5),
+        width: buf.readUInt16BE(at + 7),
+      };
     }
-    if (len < 2) return null;
-    i += 2 + len;
+    if (segLen < 2) return null;
+    at += 2 + segLen;
   }
   return null;
 }
