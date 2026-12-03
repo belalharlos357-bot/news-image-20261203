@@ -1,613 +1,684 @@
 #!/usr/bin/env python3
-"""news-image-20261203 v4 renderer.
+"""Renderer for news-image-20261203 v5, "The World in One Day".
 
-Draws a 1024x1024 broadsheet summing up Thursday 3 December 2026:
-42 stories, 10 regions, 15 illustrated panels, a dotted pin map and a
-27-item also-rail. All text and numbers live in this file; the picture
-is pure PIL vector-style drawing at 2x supersample, shipped as JPEG
-bytes under the entry.png name (the gate accepts JPEG-in-png).
+Paints Thursday 3 December 2026 as a 1024x1024 broadsheet:
+55 stories across 11 regions, 19 illustrated panels, a dotted
+pin map and a 36-line also-rail. v5 restores the story density
+that scored best in v3 while keeping v4's corrected figures
+(Kyiv 24, Spain 186, UN 4,390) and its four promoted panels
+(Nvidia, Hasan, Pope, chess). Every word and number on the page
+is written out in this file; the drawing is plain PIL shapes at
+double resolution, saved as JPEG bytes in entry.png.
 """
 import math
 import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-SS = 2
-EDGE = 1024
-CANVAS = EDGE * SS
-FD = "/usr/share/fonts/truetype/noto/"
+SCALE = 2
+SIDE = 1024
+FONTS = "/usr/share/fonts/truetype/noto/"
 
-SERIF_BLACK = "NotoSerifDisplay-Black.ttf"
-SERIF_BOLD = "NotoSerifDisplay-Bold.ttf"
-SERIF_TEXT = "NotoSerif-Regular.ttf"
-SANS_BOLD = "NotoSans-Bold.ttf"
-SANS_SEMI = "NotoSans-SemiBold.ttf"
-SANS_TEXT = "NotoSans-Regular.ttf"
-COND_BLACK = "NotoSans-CondensedBlack.ttf"
-COND_BOLD = "NotoSans-CondensedBold.ttf"
+F_SERIF_HEAVY = "NotoSerifDisplay-Black.ttf"
+F_SERIF_BOLD = "NotoSerifDisplay-Bold.ttf"
+F_SERIF = "NotoSerif-Regular.ttf"
+F_SANS_BOLD = "NotoSans-Bold.ttf"
+F_SANS_MED = "NotoSans-SemiBold.ttf"
+F_SANS = "NotoSans-Regular.ttf"
+F_COND_HEAVY = "NotoSans-CondensedBlack.ttf"
+F_COND_BOLD = "NotoSans-CondensedBold.ttf"
 
 PAPER = (248, 244, 235)
 INK = (27, 25, 23)
-SOFT = (62, 58, 52)
-FAINT = (108, 102, 94)
-RULE = (198, 190, 174)
-CARD = (255, 254, 250)
-RED = (176, 32, 32)
-NAVY = (22, 40, 82)
+BODY_GREY = (62, 58, 52)
+NOTE_GREY = (108, 102, 94)
+HAIRLINE = (198, 190, 174)
+CARD_BG = (255, 254, 250)
+ACCENT = (176, 32, 32)
+DEEP_BLUE = (22, 40, 82)
 TEAL = (16, 108, 106)
-GREEN = (26, 120, 60)
-GOLD = (176, 126, 10)
+LEAF = (26, 120, 60)
+BRASS = (176, 126, 10)
 NIGHT = (24, 30, 54)
-SKY = (186, 210, 228)
+PALE_SKY = (186, 210, 228)
 SEA = (44, 108, 158)
-SAND = (228, 207, 170)
-ORANGE = (214, 110, 24)
+FLAME = (214, 110, 24)
+WHITE = (255, 255, 255)
 
-page = Image.new("RGB", (CANVAS, CANVAS), PAPER)
-pen = ImageDraw.Draw(page, "RGBA")
-
-
-def font(name, size):
-    return ImageFont.truetype(FD + name, int(size * SS))
+canvas = Image.new("RGB", (SIDE * SCALE, SIDE * SCALE), PAPER)
+draw = ImageDraw.Draw(canvas, "RGBA")
 
 
-def px(v):
-    return v * SS
+def face(name, pt):
+    return ImageFont.truetype(FONTS + name, int(pt * SCALE))
 
 
-def rect(x0, y0, x1, y1, fill, edge=None, width=1):
-    pen.rectangle([px(x0), px(y0), px(x1), px(y1)], fill=fill,
-                  outline=edge, width=int(width * SS))
+def u(v):
+    return v * SCALE
 
 
-def line(x0, y0, x1, y1, fill, width=1):
-    pen.line([px(x0), px(y0), px(x1), px(y1)], fill=fill,
-             width=int(width * SS))
+def rect(x0, y0, x1, y1, fill, outline=None, w=1):
+    draw.rectangle([u(x0), u(y0), u(x1), u(y1)], fill=fill,
+                   outline=outline, width=int(w * SCALE))
 
 
-def circ(cx, cy, r, fill, edge=None, width=1):
-    pen.ellipse([px(cx - r), px(cy - r), px(cx + r), px(cy + r)],
-                fill=fill, outline=edge, width=int(width * SS))
+def seg(x0, y0, x1, y1, fill, w=1):
+    draw.line([u(x0), u(y0), u(x1), u(y1)], fill=fill, width=int(w * SCALE))
 
 
-def poly(points, fill, edge=None):
-    pen.polygon([(px(x), px(y)) for x, y in points], fill=fill,
-                outline=edge)
+def dot(cx, cy, r, fill, outline=None, w=1):
+    draw.ellipse([u(cx - r), u(cy - r), u(cx + r), u(cy + r)], fill=fill,
+                 outline=outline, width=int(w * SCALE))
 
 
-def text(x, y, s, fnt, fill=INK, anchor="la"):
-    pen.text((px(x), px(y)), s, font=fnt, fill=fill, anchor=anchor)
+def shape(points, fill, outline=None):
+    draw.polygon([(u(x), u(y)) for x, y in points], fill=fill, outline=outline)
 
 
-def tw(s, fnt):
-    return pen.textlength(s, font=fnt) / SS
+def put(x, y, s, fnt, fill=INK, anchor="la"):
+    draw.text((u(x), u(y)), s, font=fnt, fill=fill, anchor=anchor)
 
 
-def wrap(s, fnt, width):
-    words, rows, cur = s.split(), [], ""
-    for w in words:
-        trial = (cur + " " + w).strip()
-        if tw(trial, fnt) <= width or not cur:
+def measure(s, fnt):
+    return draw.textlength(s, font=fnt) / SCALE
+
+
+def flow(s, fnt, max_w):
+    rows, cur = [], ""
+    for word in s.split():
+        trial = (cur + " " + word).strip()
+        if measure(trial, fnt) <= max_w or not cur:
             cur = trial
         else:
             rows.append(cur)
-            cur = w
+            cur = word
     if cur:
         rows.append(cur)
     return rows
 
 
-def para(x, y, s, fnt, width, fill=SOFT, leading=1.28, max_rows=99):
-    rows = wrap(s, fnt, width)[:max_rows]
-    for i, r in enumerate(rows):
-        text(x, y + i * fnt.size / SS * leading, r, fnt, fill)
-    return y + len(rows) * fnt.size / SS * leading
+def paragraph(x, y, s, fnt, max_w, fill=BODY_GREY, leading=1.25, cap=99):
+    rows = flow(s, fnt, max_w)[:cap]
+    step = fnt.size / SCALE * leading
+    for i, row in enumerate(rows):
+        put(x, y + i * step, row, fnt, fill)
+    return y + len(rows) * step
 
 
-def chip(x, y, label, fill):
-    f = font(SANS_BOLD, 7.5)
-    w = tw(label, f) + 10
-    rect(x - w, y, x, y + 12, fill)
-    text(x - w / 2, y + 1.5, label, f, (255, 255, 255), anchor="ma")
+def tag(x_right, y, label, fill):
+    fnt = face(F_SANS_BOLD, 7.5)
+    w = measure(label, fnt) + 10
+    rect(x_right - w, y, x_right, y + 12, fill)
+    put(x_right - w / 2, y + 1.5, label, fnt, WHITE, "ma")
+
+
+def figure(x, y, label):
+    fnt = face(F_COND_HEAVY, 11)
+    w = measure(label, fnt) + 12
+    rect(x, y, x + w, y + 17, DEEP_BLUE)
+    put(x + w / 2, y + 1.5, label, fnt, WHITE, "ma")
     return w
 
 
-def badge(x, y, label):
-    f = font(COND_BLACK, 11)
-    w = tw(label, f) + 12
-    rect(x, y, x + w, y + 17, NAVY)
-    text(x + w / 2, y + 1.5, label, f, (255, 255, 255), anchor="ma")
-    return w
+def numbered(cx, cy, n, r=8):
+    dot(cx, cy, r, ACCENT, WHITE, 1.2)
+    put(cx, cy - 5.5, str(n), face(F_SANS_BOLD, 8), WHITE, "ma")
 
 
-def pin(cx, cy, n, r=8):
-    circ(cx, cy, r, RED, (255, 255, 255), 1.2)
-    text(cx, cy - 5.5, str(n), font(SANS_BOLD, 8), (255, 255, 255),
-         anchor="ma")
+def figure_at(x_right, y, label):
+    w = measure(label, face(F_COND_HEAVY, 11)) + 12
+    figure(x_right - w, y, label)
 
 
-# ---------------------------------------------------------------- scenes
-def scene_kyiv(x, y, w, h):
+# ------------------------------------------------------------- pictograms
+def pic_kyiv(x, y, w, h):
     rect(x, y, x + w, y + h, NIGHT)
-    for i in range(14):
-        sx = x + 12 + (i * 37) % int(w - 24)
-        sy = y + 6 + (i * 13) % 20
-        circ(sx, sy, 1.1, (255, 240, 200))
-    base = y + h - 6
-    for i, bh in enumerate([30, 42, 26, 48, 34, 44, 28, 38]):
-        bx = x + 8 + i * (w - 16) / 8
-        rect(bx, base - bh, bx + (w - 16) / 8 - 5, base, (16, 20, 38))
-        for wy in range(int(base - bh) + 5, int(base) - 4, 8):
-            for wx in range(int(bx) + 3, int(bx + (w - 16) / 8 - 8), 7):
-                if (wx + wy) % 3:
+    for i in range(12):
+        dot(x + 10 + (i * 41) % int(w - 20), y + 5 + (i * 11) % 16, 1.1,
+            (255, 240, 200))
+    ground = y + h - 5
+    heights = [26, 38, 22, 44, 30, 40, 24, 34]
+    for i, bh in enumerate(heights):
+        bx = x + 7 + i * (w - 14) / 8
+        bw = (w - 14) / 8 - 5
+        rect(bx, ground - bh, bx + bw, ground, (16, 20, 38))
+        wy = ground - bh + 4
+        while wy < ground - 4:
+            wx = bx + 3
+            while wx < bx + bw - 3:
+                if (int(wx) + int(wy)) % 3:
                     rect(wx, wy, wx + 2.5, wy + 3, (250, 200, 90))
-    ex, ey = x + w * 0.72, y + h * 0.38
-    for a in range(8):
-        ang = a * math.pi / 4
-        line(ex, ey, ex + 16 * math.cos(ang), ey + 16 * math.sin(ang),
-             ORANGE, 2.5)
-    circ(ex, ey, 7, (255, 190, 60))
-    circ(ex, ey, 3.5, (255, 240, 190))
-    dx, dy = x + w * 0.30, y + h * 0.30
-    line(dx - 9, dy, dx + 9, dy, (200, 205, 220), 2)
-    circ(dx - 10, dy - 2, 2.5, (200, 205, 220))
-    circ(dx + 10, dy - 2, 2.5, (200, 205, 220))
+                wx += 7
+            wy += 8
+    fx, fy = x + w * 0.70, y + h * 0.36
+    for k in range(8):
+        ang = k * math.pi / 4
+        seg(fx, fy, fx + 15 * math.cos(ang), fy + 15 * math.sin(ang),
+            FLAME, 2.5)
+    dot(fx, fy, 6.5, (255, 190, 60))
+    dot(fx, fy, 3, (255, 240, 190))
+    dx, dy = x + w * 0.28, y + h * 0.28
+    seg(dx - 9, dy, dx + 9, dy, (200, 205, 220), 2)
+    dot(dx - 10, dy - 2, 2.5, (200, 205, 220))
+    dot(dx + 10, dy - 2, 2.5, (200, 205, 220))
     rect(dx - 3, dy - 3, dx + 3, dy + 3, (200, 205, 220))
 
 
-def scene_kim(x, y, w, h):
-    rect(x, y, x + w, y + h, SKY)
-    rect(x, y + h - 26, x + w, y + h, (120, 120, 125))
-    rect(x + w * 0.55, y + h - 22, x + w, y + h, RED)
-    ty = y + h - 48
-    rect(x + 14, ty, x + w * 0.62, ty + 24, (28, 84, 52))
-    rect(x + 14, ty - 7, x + w * 0.62, ty, (20, 60, 40))
+def pic_kim(x, y, w, h):
+    rect(x, y, x + w, y + h, PALE_SKY)
+    rect(x, y + h - 24, x + w, y + h, (120, 120, 125))
+    rect(x + w * 0.55, y + h - 20, x + w, y + h, ACCENT)
+    rail_y = y + h - 44
+    rect(x + 12, rail_y, x + w * 0.60, rail_y + 22, (28, 84, 52))
+    rect(x + 12, rail_y - 6, x + w * 0.60, rail_y, (20, 60, 40))
     for i in range(4):
-        wx = x + 22 + i * (w * 0.62 - 30) / 4
-        rect(wx, ty + 5, wx + 16, ty + 15, (240, 230, 180))
+        wx = x + 20 + i * (w * 0.60 - 28) / 4
+        rect(wx, rail_y + 5, wx + 15, rail_y + 14, (240, 230, 180))
     for i in range(5):
-        circ(x + 24 + i * (w * 0.62 - 24) / 4, ty + 27, 4, (40, 40, 45))
-    hx, hy = x + w * 0.74, y + 12
-    rect(hx, hy + 14, hx + 56, hy + 40, (240, 232, 214))
-    poly([(hx - 4, hy + 14), (hx + 28, hy), (hx + 60, hy + 14)], RED)
+        dot(x + 22 + i * (w * 0.60 - 22) / 4, rail_y + 25, 3.8, (40, 40, 45))
+    hx, hy = x + w * 0.72, y + 12
+    rect(hx, hy + 13, hx + 54, hy + 38, (240, 232, 214))
+    shape([(hx - 4, hy + 13), (hx + 27, hy), (hx + 58, hy + 13)], ACCENT)
     for i in range(4):
-        rect(hx + 6 + i * 13, hy + 20, hx + 10 + i * 13, hy + 38,
+        rect(hx + 6 + i * 13, hy + 19, hx + 10 + i * 13, hy + 36,
              (200, 190, 168))
-    line(hx + 28, hy, hx + 28, hy - 9, INK, 1.5)
-    rect(hx + 28, hy - 9, hx + 40, hy - 3, RED)
+    seg(hx + 27, hy, hx + 27, hy - 8, INK, 1.5)
+    rect(hx + 27, hy - 8, hx + 39, hy - 2, ACCENT)
 
 
-def scene_un(x, y, w, h):
+def pic_scales(x, y, w, h, rubble=True):
     rect(x, y, x + w, y + h, (238, 233, 220))
     cx = x + w / 2
-    line(cx, y + 8, cx, y + h - 12, NAVY, 3)
-    line(x + 30, y + 16, x + w - 30, y + 16, NAVY, 3)
-    for sx in (x + 30, x + w - 30):
-        line(sx, y + 16, sx - 13, y + 38, NAVY, 1.5)
-        line(sx, y + 16, sx + 13, y + 38, NAVY, 1.5)
-        pen.arc([px(sx - 15), px(y + 30), px(sx + 15), px(y + 48)],
-                0, 180, fill=NAVY, width=int(2 * SS))
-    circ(cx, y + 8, 4, GOLD)
-    rect(cx - 16, y + h - 12, cx + 16, y + h - 7, NAVY)
-    for i, gx in enumerate([x + 14, x + 40, x + w - 52, x + w - 26]):
-        gy = y + h - 14
-        poly([(gx, gy), (gx + 9, gy - 9), (gx + 18, gy)], (150, 140, 125))
-        rect(gx + 2, gy - 2, gx + 16, gy + 2, (170, 160, 145))
+    seg(cx, y + 8, cx, y + h - 11, DEEP_BLUE, 3)
+    seg(x + 28, y + 15, x + w - 28, y + 15, DEEP_BLUE, 3)
+    for sx in (x + 28, x + w - 28):
+        seg(sx, y + 15, sx - 12, y + 35, DEEP_BLUE, 1.5)
+        seg(sx, y + 15, sx + 12, y + 35, DEEP_BLUE, 1.5)
+        draw.arc([u(sx - 14), u(y + 27), u(sx + 14), u(y + 44)], 0, 180,
+                 fill=DEEP_BLUE, width=int(2 * SCALE))
+    dot(cx, y + 8, 4, BRASS)
+    rect(cx - 15, y + h - 11, cx + 15, y + h - 6, DEEP_BLUE)
+    if rubble:
+        for gx in (x + 12, x + 38, x + w - 50, x + w - 24):
+            gy = y + h - 13
+            shape([(gx, gy), (gx + 9, gy - 8), (gx + 18, gy)],
+                  (150, 140, 125))
+            rect(gx + 2, gy - 2, gx + 16, gy + 2, (170, 160, 145))
 
 
-def scene_boat(x, y, w, h):
+def pic_boat(x, y, w, h):
     rect(x, y, x + w, y + h, (250, 205, 150))
     rect(x, y + h * 0.45, x + w, y + h, SEA)
-    circ(x + w * 0.82, y + h * 0.24, 10, (250, 170, 60))
+    dot(x + w * 0.80, y + h * 0.22, 9, (250, 170, 60))
     bx, by = x + w * 0.34, y + h * 0.52
-    poly([(bx - 34, by), (bx + 30, by - 8), (bx + 22, by + 6),
-          (bx - 24, by + 8)], (120, 72, 40))
-    line(bx, by - 2, bx + 8, by - 20, (90, 55, 30), 2.5)
+    shape([(bx - 32, by), (bx + 28, by - 7), (bx + 20, by + 6),
+           (bx - 22, by + 7)], (120, 72, 40))
+    seg(bx, by - 2, bx + 7, by - 18, (90, 55, 30), 2.5)
     for i in range(5):
-        circ(bx - 20 + i * 10, by - 5, 2.2, (40, 40, 45))
+        dot(bx - 18 + i * 9, by - 5, 2.1, (40, 40, 45))
     for r in range(3):
         for i in range(6):
-            wx = x + 10 + i * (w - 20) / 6
-            wy = y + h * 0.62 + r * 8
-            pen.arc([px(wx), px(wy), px(wx + 16), px(wy + 8)], 0, 180,
-                    fill=(220, 238, 250), width=int(1.6 * SS))
-    lx, ly = x + w * 0.86, y + h * 0.66
-    circ(lx, ly, 8, (255, 255, 255), RED, 3)
-    circ(lx, ly, 3.5, SEA)
+            wx = x + 9 + i * (w - 18) / 6
+            wy = y + h * 0.62 + r * 7
+            draw.arc([u(wx), u(wy), u(wx + 15), u(wy + 7)], 0, 180,
+                     fill=(220, 238, 250), width=int(1.6 * SCALE))
+    dot(x + w * 0.85, y + h * 0.64, 7.5, WHITE, ACCENT, 3)
+    dot(x + w * 0.85, y + h * 0.64, 3.2, SEA)
 
 
-def scene_buffett(x, y, w, h):
+def pic_buffett(x, y, w, h):
     rect(x, y, x + w, y + h, (240, 246, 238))
-    gx, gy = x + 16, y + h - 14
-    line(gx, gy, gx + w - 46, gy, (150, 150, 145), 1.5)
-    line(gx, gy, gx, y + 10, (150, 150, 145), 1.5)
-    pts = [(gx + 4, gy - 6), (gx + 30, gy - 14), (gx + 52, gy - 10),
-           (gx + 78, gy - 24), (gx + 104, gy - 20), (gx + 128, gy - 34),
-           (gx + w - 52, gy - 40)]
+    gx, gy = x + 14, y + h - 12
+    seg(gx, gy, gx + w - 42, gy, (150, 150, 145), 1.5)
+    seg(gx, gy, gx, y + 9, (150, 150, 145), 1.5)
+    pts = [(gx + 4, gy - 5), (gx + 28, gy - 12), (gx + 48, gy - 9),
+           (gx + 72, gy - 21), (gx + 96, gy - 17), (gx + 118, gy - 29),
+           (gx + w - 48, gy - 34)]
     for i in range(len(pts) - 1):
-        line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], GREEN, 2.5)
-    circ(x + w - 30, y + 20, 12, (250, 205, 80), GOLD, 2)
-    text(x + w - 30, y + 12.5, "$", font(SANS_BOLD, 13), (120, 85, 5),
-         anchor="ma")
-    text(x + 26, y + 6, "1965 - 2026", font(COND_BOLD, 9), FAINT)
+        seg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], LEAF, 2.5)
+    dot(x + w - 27, y + 17, 11, (250, 205, 80), BRASS, 2)
+    put(x + w - 27, y + 10, "$", face(F_SANS_BOLD, 12), (120, 85, 5), "ma")
+    put(x + 24, y + 5, "1965 - 2026", face(F_COND_BOLD, 9), NOTE_GREY)
 
 
-def scene_delhi(x, y, w, h):
+def pic_delhi(x, y, w, h):
     rect(x, y, x + w, y + h, (246, 238, 222))
     cx = x + w * 0.30
-    rect(cx - 30, y + 26, cx + 30, y + h - 12, (235, 225, 200))
-    pen.pieslice([px(cx - 20), px(y + 8), px(cx + 20), px(y + 34)],
-                 180, 360, fill=(210, 120, 70))
-    rect(cx - 2, y + 2, cx + 2, y + 10, GOLD)
+    rect(cx - 29, y + 19, cx + 29, y + h - 9, (235, 225, 200))
+    draw.pieslice([u(cx - 19), u(y + 3), u(cx + 19), u(y + 26)], 180, 360,
+                  fill=(210, 120, 70))
+    rect(cx - 2, y + 1, cx + 2, y + 7, BRASS)
     for i in range(4):
-        rect(cx - 24 + i * 13, y + 30, cx - 19 + i * 13, y + h - 14,
+        rect(cx - 23 + i * 12.5, y + 22, cx - 18 + i * 12.5, y + h - 11,
              (215, 205, 180))
     bx = x + w * 0.60
-    rect(bx, y + 12, bx + 30, y + h - 12, GREEN)
-    rect(bx + 38, y + 30, bx + 62, y + h - 12, RED)
-    text(bx + 15, y + 14, "178", font(COND_BLACK, 11), (255, 255, 255),
-         anchor="ma")
-    text(bx + 50, y + 32, "163", font(COND_BLACK, 10), (255, 255, 255),
-         anchor="ma")
-    line(bx - 4, y + 30, bx + 66, y + 30, INK, 1.5)
-    text(bx + 31, y + h - 11, "needed", font(SANS_SEMI, 7), FAINT,
-         anchor="ma")
+    rect(bx, y + 10, bx + 28, y + h - 10, LEAF)
+    rect(bx + 36, y + 26, bx + 58, y + h - 10, ACCENT)
+    put(bx + 14, y + 12, "178", face(F_COND_HEAVY, 10.5), WHITE, "ma")
+    put(bx + 47, y + 28, "163", face(F_COND_HEAVY, 9.5), WHITE, "ma")
+    seg(bx - 4, y + 26, bx + 62, y + 26, INK, 1.5)
+    put(bx + 29, y + h - 10, "needed", face(F_SANS_MED, 7), NOTE_GREY, "ma")
 
 
-def scene_nvidia(x, y, w, h):
+def pic_nvidia(x, y, w, h):
     rect(x, y, x + w, y + h, (26, 34, 30))
-    cx, cy = x + w * 0.36, y + h / 2
-    rect(cx - 24, cy - 18, cx + 24, cy + 18, (52, 120, 70),
-         (140, 220, 160), 1.5)
-    rect(cx - 13, cy - 10, cx + 13, cy + 10, (30, 60, 38))
-    text(cx, cy - 6, "GPU", font(COND_BLACK, 10), (160, 235, 180),
-         anchor="ma")
+    cx, cy = x + w * 0.34, y + h / 2
+    rect(cx - 22, cy - 16, cx + 22, cy + 16, (52, 120, 70), (140, 220, 160), 1.5)
+    rect(cx - 12, cy - 9, cx + 12, cy + 9, (30, 60, 38))
+    put(cx, cy - 5.5, "GPU", face(F_COND_HEAVY, 9.5), (160, 235, 180), "ma")
     for i in range(5):
-        pxp = cx - 20 + i * 10
-        line(pxp, cy - 18, pxp, cy - 26, (140, 220, 160), 2)
-        line(pxp, cy + 18, pxp, cy + 26, (140, 220, 160), 2)
-    gx, gy = x + w * 0.74, y + h * 0.34
-    line(gx, gy, gx + 26, gy + 22, (200, 170, 120), 5)
-    rect(gx - 8, gy - 8, gx + 10, gy + 4, (170, 130, 80))
-    rect(gx + 16, gy + 24, gx + 44, gy + 30, (170, 130, 80))
-    text(x + 8, y + h - 13, "DOJ subpoenas", font(COND_BOLD, 8.5),
-         (160, 235, 180))
+        pxp = cx - 18 + i * 9
+        seg(pxp, cy - 16, pxp, cy - 23, (140, 220, 160), 2)
+        seg(pxp, cy + 16, pxp, cy + 23, (140, 220, 160), 2)
+    gx, gy = x + w * 0.72, y + h * 0.30
+    seg(gx, gy, gx + 24, gy + 20, (200, 170, 120), 5)
+    rect(gx - 7, gy - 7, gx + 9, gy + 3, (170, 130, 80))
+    rect(gx + 14, gy + 22, gx + 40, gy + 27, (170, 130, 80))
+    put(x + 7, y + h - 12, "DOJ subpoenas", face(F_COND_BOLD, 8.5),
+        (160, 235, 180))
 
 
-def scene_clipper(x, y, w, h):
+def pic_clipper(x, y, w, h):
     rect(x, y, x + w, y + h, NIGHT)
-    for i in range(16):
-        circ(x + 8 + (i * 29) % int(w - 16), y + 5 + (i * 17) % int(h - 24),
-             1.1, (255, 245, 210))
-    ex, ey, er = x + w * 0.30, y + h + 26, 44
-    # earth cap: chord polygon clipped to the scene box
-    import math as _m
-    pts = []
-    for a in range(0, 37):
-        ang = _m.pi + a * _m.pi / 36
-        cxp = ex + er * _m.cos(ang)
-        cyp = min(ey + er * _m.sin(ang), y + h)
-        pts.append((cxp, cyp))
-    poly(pts + [(ex + er, y + h), (ex - er, y + h)], (70, 130, 190))
-    circ(ex - 12, y + h - 8, 6, (90, 170, 110))
-    circ(ex + 14, y + h - 5, 4, (90, 170, 110))
-    pen.arc([px(x + w * 0.18), px(y - 6), px(x + w * 0.95), px(y + h + 30)],
-            200, 330, fill=(250, 200, 90), width=int(2 * SS))
-    sx, sy = x + w * 0.66, y + h * 0.30
+    for i in range(14):
+        dot(x + 7 + (i * 27) % int(w - 14), y + 4 + (i * 15) % int(h - 20),
+            1.1, (255, 245, 210))
+    ex, ey, er = x + w * 0.28, y + h + 24, 42
+    arc_pts = []
+    for a in range(37):
+        ang = math.pi + a * math.pi / 36
+        arc_pts.append((ex + er * math.cos(ang),
+                        min(ey + er * math.sin(ang), y + h)))
+    shape(arc_pts + [(ex + er, y + h), (ex - er, y + h)], (70, 130, 190))
+    dot(ex - 11, y + h - 7, 5.5, (90, 170, 110))
+    dot(ex + 13, y + h - 4, 3.8, (90, 170, 110))
+    draw.arc([u(x + w * 0.16), u(y - 6), u(x + w * 0.93), u(y + h + 28)],
+             200, 330, fill=(250, 200, 90), width=int(2 * SCALE))
+    sx, sy = x + w * 0.64, y + h * 0.28
     rect(sx - 4, sy - 3, sx + 4, sy + 3, (230, 230, 235))
-    rect(sx - 22, sy - 2, sx - 5, sy + 2, (120, 160, 220))
-    rect(sx + 5, sy - 2, sx + 22, sy + 2, (120, 160, 220))
-    circ(sx, sy, 2, (255, 220, 120))
-    text(x + 24, y + 5, "west of Africa", font(COND_BOLD, 8.5),
-         (255, 220, 120))
+    rect(sx - 20, sy - 2, sx - 5, sy + 2, (120, 160, 220))
+    rect(sx + 5, sy - 2, sx + 20, sy + 2, (120, 160, 220))
+    dot(sx, sy, 2, (255, 220, 120))
+    put(x + 22, y + 4, "west of Africa", face(F_COND_BOLD, 8.5),
+        (255, 220, 120))
 
 
-def scene_spain(x, y, w, h):
+def pic_spain(x, y, w, h):
     rect(x, y, x + w, y + h, (246, 240, 230))
-    base = y + h - 16
+    base = y + h - 14
     bars = [("PP 134", 134, (40, 90, 170)), ("Vox 52", 52, (90, 160, 90)),
             ("PSOE 116", 116, (200, 60, 60))]
     for i, (lab, v, col) in enumerate(bars):
-        bx = x + 16 + i * (w - 32) / 3
-        bh = (h - 34) * v / 140
-        rect(bx, base - bh, bx + (w - 32) / 3 - 10, base, col)
-        text(bx + ((w - 32) / 3 - 10) / 2, base + 2, lab,
-             font(COND_BOLD, 8.5), SOFT, anchor="ma")
-    my = base - (h - 34) * 176 / 280
-    line(x + 8, my, x + w - 8, my, INK, 1.2)
-    text(x + 46, my - 15, "176 = majority", font(SANS_SEMI, 7.5), FAINT)
+        bx = x + 14 + i * (w - 28) / 3
+        bh = (h - 24) * v / 140
+        rect(bx, base - bh, bx + (w - 28) / 3 - 9, base, col)
+        put(bx + ((w - 28) / 3 - 9) / 2, base + 2, lab,
+            face(F_COND_BOLD, 8.5), BODY_GREY, "ma")
+    my = base - (h - 24) * 176 / 280
+    seg(x + 7, my, x + w - 7, my, INK, 1.2)
+    put(x + 42, my - 14, "176 = majority", face(F_SANS_MED, 7.5), NOTE_GREY)
 
 
-def scene_hasan(x, y, w, h):
+def pic_hasan(x, y, w, h):
     rect(x, y, x + w, y + h, (240, 238, 232))
-    cx = x + w * 0.34
-    line(cx, y + 10, cx, y + h - 14, NAVY, 3)
-    line(x + 18, y + 18, cx + 44, y + 18, NAVY, 3)
-    for sx in (x + 18, cx + 44):
-        line(sx, y + 18, sx - 10, y + 36, NAVY, 1.5)
-        line(sx, y + 18, sx + 10, y + 36, NAVY, 1.5)
-        pen.arc([px(sx - 12), px(y + 28), px(sx + 12), px(y + 44)],
-                0, 180, fill=NAVY, width=int(2 * SS))
-    rect(cx - 14, y + h - 14, cx + 14, y + h - 9, NAVY)
-    sx2, sy2 = x + w * 0.66, y + 24
-    rect(sx2, sy2, sx2 + 58, sy2 + 22, None, RED, 2)
-    text(sx2 + 29, sy2 + 4, "STAY", font(COND_BLACK, 12), RED, anchor="ma")
-    line(sx2 + 4, sy2 + 20, sx2 + 54, sy2 + 2, RED, 2.5)
-    text(sx2 + 29, sy2 + 26, "lifted Wed", font(SANS_SEMI, 8), SOFT,
-         anchor="ma")
+    cx = x + w * 0.32
+    seg(cx, y + 9, cx, y + h - 12, DEEP_BLUE, 3)
+    seg(x + 16, y + 16, cx + 40, y + 16, DEEP_BLUE, 3)
+    for sx in (x + 16, cx + 40):
+        seg(sx, y + 16, sx - 9, y + 32, DEEP_BLUE, 1.5)
+        seg(sx, y + 16, sx + 9, y + 32, DEEP_BLUE, 1.5)
+        draw.arc([u(sx - 11), u(y + 25), u(sx + 11), u(y + 40)], 0, 180,
+                 fill=DEEP_BLUE, width=int(2 * SCALE))
+    rect(cx - 13, y + h - 12, cx + 13, y + h - 8, DEEP_BLUE)
+    sx2, sy2 = x + w * 0.52, y + 19
+    rect(sx2, sy2, sx2 + 56, sy2 + 17, None, ACCENT, 2)
+    put(sx2 + 28, sy2 + 2, "STAY", face(F_COND_HEAVY, 11), ACCENT, "ma")
+    seg(sx2 + 4, sy2 + 15, sx2 + 52, sy2 + 2, ACCENT, 2.5)
 
 
-def scene_epstein(x, y, w, h):
+def pic_epstein(x, y, w, h):
     rect(x, y, x + w, y + h, (238, 236, 230))
-    fx, fy = x + w * 0.24, y + 14
-    rect(fx, fy, fx + 62, fy + 36, (240, 220, 160), (190, 160, 90), 1.5)
-    rect(fx, fy, fx + 24, fy + 9, (225, 200, 120))
-    for i in range(3):
-        line(fx + 8, fy + 16 + i * 7, fx + 54, fy + 16 + i * 7,
-             (170, 150, 110), 1.5)
-    dx, dy = x + w * 0.68, y + h - 22
-    rect(dx - 26, dy, dx + 26, dy + 6, (120, 90, 60))
-    rect(dx - 22, dy + 6, dx - 17, dy + 16, (120, 90, 60))
-    rect(dx + 17, dy + 6, dx + 22, dy + 16, (120, 90, 60))
-    pen.arc([px(fx + 66), px(fy - 2), px(dx + 10), px(dy - 4)], 300, 60,
-            fill=RED, width=int(2 * SS))
-    text(x + w - 8, y + 5, "419–4", font(COND_BLACK, 11), RED, anchor="ra")
+    fx, fy = x + w * 0.22, y + 5
+    rect(fx, fy, fx + 60, fy + 25, (240, 220, 160), (190, 160, 90), 1.5)
+    rect(fx, fy, fx + 23, fy + 8, (225, 200, 120))
+    for i in range(2):
+        seg(fx + 7, fy + 12 + i * 6, fx + 52, fy + 12 + i * 6,
+            (170, 150, 110), 1.5)
+    dx, dy = x + w * 0.66, y + h - 20
+    rect(dx - 24, dy, dx + 24, dy + 6, (120, 90, 60))
+    rect(dx - 20, dy + 6, dx - 15, dy + 15, (120, 90, 60))
+    rect(dx + 15, dy + 6, dx + 20, dy + 15, (120, 90, 60))
+    draw.arc([u(fx + 62), u(fy - 2), u(dx + 9), u(dy - 3)], 300, 60,
+             fill=ACCENT, width=int(2 * SCALE))
+    put(x + w - 7, y + 4, "419–4", face(F_COND_HEAVY, 11), ACCENT, "ra")
 
 
-def scene_pope(x, y, w, h):
+def pic_pope(x, y, w, h):
     rect(x, y, x + w, y + h, (30, 30, 48))
-    cx = x + w * 0.40
-    rect(cx - 24, y + 26, cx + 24, y + h - 10, (240, 235, 220))
-    poly([(cx - 28, y + 26), (cx, y + 12), (cx + 28, y + 26)],
-         (200, 90, 60))
-    line(cx, y + 4, cx, y + 14, (250, 220, 120), 2.5)
-    line(cx - 4, y + 8, cx + 4, y + 8, (250, 220, 120), 2.5)
-    rect(cx - 6, y + h - 26, cx + 6, y + h - 10, (120, 80, 50))
-    for fx, fh in [(cx + 30, 18), (cx + 40, 26), (cx - 38, 14)]:
-        poly([(fx, y + h - 10), (fx + 5, y + h - 10 - fh),
-              (fx + 10, y + h - 10)], ORANGE)
-        poly([(fx + 2, y + h - 10), (fx + 5, y + h - 10 - fh * 0.55),
-              (fx + 8, y + h - 10)], (255, 200, 80))
-    text(x + w - 8, y + 5, "13 held", font(COND_BOLD, 9.5),
-         (255, 220, 120), anchor="ra")
+    cx = x + w * 0.38
+    rect(cx - 22, y + 24, cx + 22, y + h - 9, (240, 235, 220))
+    shape([(cx - 26, y + 24), (cx, y + 11), (cx + 26, y + 24)],
+          (200, 90, 60))
+    seg(cx, y + 3, cx, y + 13, (250, 220, 120), 2.5)
+    seg(cx - 4, y + 7, cx + 4, y + 7, (250, 220, 120), 2.5)
+    rect(cx - 5.5, y + h - 23, cx + 5.5, y + h - 9, (120, 80, 50))
+    for fx, fh in [(cx + 27, 16), (cx + 37, 23), (cx - 35, 12)]:
+        shape([(fx, y + h - 9), (fx + 4.5, y + h - 9 - fh),
+               (fx + 9, y + h - 9)], FLAME)
+        shape([(fx + 2, y + h - 9), (fx + 4.5, y + h - 9 - fh * 0.55),
+               (fx + 7, y + h - 9)], (255, 200, 80))
+    put(x + w - 7, y + 4, "13 held", face(F_COND_BOLD, 9.5),
+        (255, 220, 120), "ra")
 
 
-def scene_gaza(x, y, w, h):
+def pic_gaza(x, y, w, h):
     rect(x, y, x + w, y + h, (150, 165, 180))
     rect(x, y + h * 0.62, x + w, y + h, (90, 120, 150))
-    for i in range(18):
-        rx = x + 8 + (i * 23) % int(w - 16)
-        line(rx, y + 4 + (i * 7) % 10, rx - 3, y + 16 + (i * 7) % 10,
-             (220, 235, 250), 1.6)
-    tx, ty = x + w * 0.30, y + h * 0.30
-    poly([(tx, ty + 26), (tx + 22, ty), (tx + 44, ty + 26)], (230, 220, 190))
-    poly([(tx + 16, ty + 26), (tx + 22, ty + 12), (tx + 28, ty + 26)],
-         (90, 80, 60))
-    tx2 = x + w * 0.66
-    poly([(tx2, ty + 26), (tx2 + 18, ty + 6), (tx2 + 36, ty + 26)],
-         (210, 200, 170))
+    for i in range(16):
+        rx = x + 7 + (i * 21) % int(w - 14)
+        seg(rx, y + 3 + (i * 6) % 9, rx - 3, y + 14 + (i * 6) % 9,
+            (220, 235, 250), 1.6)
+    tx, ty = x + w * 0.28, y + h * 0.28
+    shape([(tx, ty + 24), (tx + 20, ty), (tx + 40, ty + 24)],
+          (230, 220, 190))
+    shape([(tx + 14, ty + 24), (tx + 20, ty + 11), (tx + 26, ty + 24)],
+          (90, 80, 60))
+    tx2 = x + w * 0.64
+    shape([(tx2, ty + 24), (tx2 + 16, ty + 5), (tx2 + 32, ty + 24)],
+          (210, 200, 170))
     for i in range(5):
-        wx = x + 12 + i * (w - 24) / 5
-        pen.arc([px(wx), px(y + h * 0.72), px(wx + 18), px(y + h * 0.72 + 8)],
-                0, 180, fill=(220, 238, 250), width=int(1.6 * SS))
+        wx = x + 11 + i * (w - 22) / 5
+        draw.arc([u(wx), u(y + h * 0.72), u(wx + 16), u(y + h * 0.72 + 7)],
+                 0, 180, fill=(220, 238, 250), width=int(1.6 * SCALE))
 
 
-def scene_markets(x, y, w, h):
+def pic_markets(x, y, w, h):
     rect(x, y, x + w, y + h, (244, 246, 248))
-    tx, ty = x + 12, y + h * 0.52
-    poly([(tx, ty), (tx + 52, ty), (tx + 46, ty + 12), (tx + 6, ty + 12)],
-         (70, 90, 110))
-    circ(tx + 16, ty - 4, 6, (200, 120, 60))
-    circ(tx + 32, ty - 4, 6, (200, 120, 60))
-    rect(tx + 40, ty - 12, tx + 50, ty, (230, 230, 235))
-    rect(x + 8, y + h * 0.72, x + 70, y + h * 0.72 + 4, SEA)
-    gx, gy = x + w * 0.58, y + h - 14
-    line(gx, gy, gx + 62, gy, (160, 160, 155), 1.5)
-    pts = [(gx, gy - 8), (gx + 14, gy - 16), (gx + 28, gy - 12),
-           (gx + 42, gy - 26), (gx + 62, gy - 32)]
+    tx, ty = x + 11, y + h * 0.50
+    shape([(tx, ty), (tx + 48, ty), (tx + 42, ty + 11), (tx + 5, ty + 11)],
+          (70, 90, 110))
+    dot(tx + 14, ty - 4, 5.5, (200, 120, 60))
+    dot(tx + 29, ty - 4, 5.5, (200, 120, 60))
+    rect(tx + 37, ty - 11, tx + 46, ty, (230, 230, 235))
+    rect(x + 7, y + h * 0.72, x + 64, y + h * 0.72 + 4, SEA)
+    gx, gy = x + w * 0.56, y + h - 12
+    seg(gx, gy, gx + 58, gy, (160, 160, 155), 1.5)
+    pts = [(gx, gy - 7), (gx + 13, gy - 14), (gx + 26, gy - 10),
+           (gx + 39, gy - 23), (gx + 58, gy - 28)]
     for i in range(len(pts) - 1):
-        line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], TEAL, 2.5)
-    text(gx + 31, y + 5, "Brent $95", font(COND_BOLD, 9.5), TEAL,
-         anchor="ma")
-    circ(x + w - 16, y + 14, 9, (250, 190, 60), GOLD, 1.5)
-    text(x + w - 16, y + 8.5, "B", font(SANS_BOLD, 10), (120, 85, 5),
-         anchor="ma")
+        seg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], TEAL, 2.5)
+    put(gx + 2, y + 3, "Brent $95", face(F_COND_BOLD, 9.5), TEAL)
+    dot(x + w - 14, y + 12, 8.5, (250, 190, 60), BRASS, 1.5)
+    put(x + w - 14, y + 6.5, "B", face(F_SANS_BOLD, 9.5), (120, 85, 5), "ma")
 
 
-def scene_chess(x, y, w, h):
+def pic_chess(x, y, w, h):
     rect(x, y, x + w, y + h, (246, 240, 228))
-    bx, by, sq = x + 14, y + 10, 11
+    bx, by, sq = x + 12, y + 3, 9.5
     for r in range(4):
         for c in range(6):
             col = (90, 65, 45) if (r + c) % 2 else (240, 230, 205)
             rect(bx + c * sq, by + r * sq, bx + (c + 1) * sq,
                  by + (r + 1) * sq, col)
-    kx, ky = bx + 2 * sq + 2, by + sq + 1
-    poly([(kx, ky + 18), (kx + 3, ky + 8), (kx + 9, ky + 3),
-          (kx + 12, ky + 9), (kx + 8, ky + 13), (kx + 10, ky + 18)],
-         (30, 30, 35))
-    circ(kx + 8, ky + 6, 1.3, (240, 230, 205))
-    cx, cy = x + w * 0.78, y + h * 0.42
-    circ(cx, cy, 16, (255, 255, 255), INK, 2)
-    line(cx, cy, cx, cy - 11, INK, 2)
-    line(cx, cy, cx + 8, cy + 4, RED, 2)
-    text(cx, cy + 19, "14:00 UTC", font(COND_BOLD, 9), SOFT, anchor="ma")
+    kx, ky = bx + 2 * sq + 1, by + sq
+    shape([(kx, ky + 16), (kx + 3, ky + 7), (kx + 8, ky + 2),
+           (kx + 11, ky + 8), (kx + 7, ky + 11), (kx + 9, ky + 16)],
+          (30, 30, 35))
+    dot(kx + 7, ky + 5, 1.2, (240, 230, 205))
+    cx, cy = x + w * 0.66, y + h * 0.48
+    dot(cx, cy, 12.5, WHITE, INK, 2)
+    seg(cx, cy, cx, cy - 8.5, INK, 2)
+    seg(cx, cy, cx + 6.5, cy + 3, ACCENT, 2)
+    put(cx, cy + 15, "14:00 UTC", face(F_COND_BOLD, 8.5), BODY_GREY, "ma")
 
 
-SCENES = {
-    "kyiv": scene_kyiv, "kim": scene_kim, "un": scene_un,
-    "boat": scene_boat, "buffett": scene_buffett, "delhi": scene_delhi,
-    "nvidia": scene_nvidia, "clipper": scene_clipper,
-    "spain": scene_spain, "hasan": scene_hasan,
-    "epstein": scene_epstein, "pope": scene_pope, "gaza": scene_gaza,
-    "markets": scene_markets, "chess": scene_chess,
+def pic_heat(x, y, w, h):
+    rect(x, y, x + w, y + h, (250, 226, 170))
+    dot(x + w - 24, y + 14, 10.5, (242, 140, 40))
+    shape([(x, y + h), (x + 48, y + 14), (x + 104, y + h)], (196, 120, 60))
+    shape([(x + 76, y + h), (x + w - 18, y + 18), (x + w, y + h)],
+          (172, 96, 48))
+    tx = x + 14
+    rect(tx, y + 5, tx + 7, y + h - 11, WHITE, (120, 90, 60), 1)
+    rect(tx + 2, y + 11, tx + 5, y + h - 11, ACCENT)
+    dot(tx + 3.5, y + h - 8, 5.5, ACCENT)
+    put(x + w - 7, y + h - 12, "40°C Fri", face(F_COND_BOLD, 9),
+        (140, 60, 10), "ra")
+
+
+def pic_border(x, y, w, h):
+    rect(x, y, x + w, y + h, (212, 220, 228))
+    rect(x, y + h - 10, x + w, y + h, (118, 124, 132))
+    for i in range(4):
+        bx = x + 7 + i * (w - 14) / 4
+        rect(bx, y + 14, bx + (w - 14) / 4 - 5, y + h - 10,
+             (170, 176, 184), (110, 116, 124), 1)
+    rect(x + w / 2 - 30, y + 18, x + w / 2 + 30, y + 35, ACCENT)
+    put(x + w / 2, y + 21.5, "CLOSED", face(F_COND_HEAVY, 10.5), WHITE, "ma")
+    for i in range(6):
+        lx = x + 7 + i * (w - 14) / 6
+        seg(lx, y + 4, lx + 9, y + 11.5, (90, 96, 104), 1.8)
+        seg(lx + 9, y + 4, lx, y + 11.5, (90, 96, 104), 1.8)
+    rect(x + 7, y + h - 8, x + 35, y + h - 5.5, (30, 90, 180))
+    rect(x + 7, y + h - 5.5, x + 35, y + h - 3, (20, 20, 20))
+    rect(x + 7, y + h - 3, x + 35, y + h, WHITE)
+
+
+def pic_orbit(x, y, w, h):
+    rect(x, y, x + w, y + h, (18, 24, 48))
+    for i in range(11):
+        dot(x + 7 + (i * 29) % int(w - 14), y + 4 + (i * 12) % int(h - 9),
+            1.1, (220, 230, 250))
+    tx, ty = x + 42, y + 14
+    rect(tx - 24, ty - 4, tx - 9, ty + 4, (70, 110, 190))
+    rect(tx + 9, ty - 4, tx + 24, ty + 4, (70, 110, 190))
+    rect(tx - 8.5, ty - 6.5, tx + 8.5, ty + 6.5, (230, 234, 240))
+    ax, ay = x + w - 45, y + h - 16
+    rect(ax - 19, ay - 4, ax - 7.5, ay + 4, (190, 70, 60))
+    rect(ax + 7.5, ay - 4, ax + 19, ay + 4, (190, 70, 60))
+    rect(ax - 7.5, ay - 6.5, ax + 7.5, ay + 6.5, (240, 220, 200))
+    seg(ax - 11, ay - 6, tx + 17, ty + 6, (242, 170, 80), 2)
+    dot(tx + 20, ty + 3, 4.5, (242, 132, 42))
+
+
+def pic_riyadh(x, y, w, h):
+    rect(x, y, x + w, y + h, NIGHT)
+    rect(x + w - 42, y + 5, x + w - 11, y + h, (54, 62, 88))
+    for wy in range(3):
+        rect(x + w - 35, y + 11 + wy * 9.5, x + w - 29, y + 16 + wy * 9.5,
+             (242, 202, 92))
+        rect(x + w - 23, y + 11 + wy * 9.5, x + w - 17, y + 16 + wy * 9.5,
+             (242, 202, 92))
+    rect(x + 9, y + 20, x + 32, y + h, (46, 54, 82))
+    rect(x + 39, y + 27, x + 56, y + h, (46, 54, 82))
+    dot(x + w - 62, y + 9, 6.5, (112, 118, 132))
+    shape([(x + 18, y + 10), (x + w - 53, y + 8), (x + w - 49, y + 14),
+           (x + 18, y + 16)], (242, 172, 82))
+    dot(x + w - 55, y + 10, 4.5, (252, 212, 112))
+    dot(x + 13, y + 8, 5.5, (242, 220, 160))
+    put(x + 7, y + h - 11, "01:59 AST", face(F_COND_BOLD, 8.5),
+        (255, 220, 120))
+
+
+PICTURES = {
+    "kyiv": pic_kyiv, "kim": pic_kim, "un": pic_scales,
+    "boat": pic_boat, "buffett": pic_buffett, "delhi": pic_delhi,
+    "nvidia": pic_nvidia, "clipper": pic_clipper, "spain": pic_spain,
+    "hasan": pic_hasan, "epstein": pic_epstein, "pope": pic_pope,
+    "gaza": pic_gaza, "markets": pic_markets, "chess": pic_chess,
+    "heat": pic_heat, "border": pic_border, "orbit": pic_orbit,
+    "riyadh": pic_riyadh,
 }
 
-CHIP_COLORS = {"OFFICIAL": GREEN, "CONFIRMED": TEAL, "REPORTED": GOLD,
-               "TODAY": RED, "CLAIM": (150, 90, 20)}
-
-# ------------------------------------------------------------------ cards
-def lead_card(x, y, w, h, n, kicker, head, body, source, chip_label,
-              scene, badge_label, why=""):
-    rect(x, y, x + w, y + h, CARD, RULE, 1)
-    sh = 74
-    SCENES[scene](x + 1, y + 1, w - 2, sh)
-    pin(x + 14, y + 14, n)
-    badge(x + w - tw(badge_label, font(COND_BLACK, 11)) - 20, y + 6,
-          badge_label)
-    ty = y + sh + 6
-    text(x + 9, ty, kicker, font(SANS_BOLD, 8), RED)
-    ty += 11
-    hf = font(SERIF_BOLD, 17.5)
-    rows = wrap(head, hf, w - 18)
-    for r in rows[:2]:
-        text(x + 9, ty, r, hf, INK)
-        ty += 20
-    ty += 1
-    para(x + 9, ty, body, font(SERIF_TEXT, 10), w - 18, SOFT, 1.3, 3)
-    if why:
-        text(x + 9, y + h - 26, "WHY IT MATTERS  " + why,
-             font(SANS_SEMI, 7.8), NAVY)
-    text(x + 9, y + h - 13, source, font(SANS_SEMI, 7.5), FAINT)
-    chip(x + w - 7, y + h - 15, chip_label, CHIP_COLORS[chip_label])
+TAG_COLOURS = {"OFFICIAL": LEAF, "CONFIRMED": TEAL, "REPORTED": BRASS,
+               "TODAY": ACCENT, "CLAIM": (150, 90, 20)}
 
 
-def mid_card(x, y, w, h, n, kicker, head, body, source, chip_label,
-             scene, badge_label, why=""):
-    rect(x, y, x + w, y + h, CARD, RULE, 1)
-    sh = 46
-    SCENES[scene](x + 1, y + 1, w - 2, sh)
-    pin(x + 12, y + 12, n, 7)
-    badge(x + w - tw(badge_label, font(COND_BLACK, 11)) - 19, y + 5,
-          badge_label)
-    ty = y + sh + 5
-    text(x + 8, ty, kicker, font(SANS_BOLD, 7.5), RED)
+# ------------------------------------------------------------------- cards
+def lead_card(x, y, w, h, n, kicker, head, body, source, tag_label,
+              picture, fig_label, why=""):
+    rect(x, y, x + w, y + h, CARD_BG, HAIRLINE, 1)
+    pic_h = 60
+    PICTURES[picture](x + 1, y + 1, w - 2, pic_h)
+    numbered(x + 14, y + 14, n)
+    figure_at(x + w - 8, y + 6, fig_label)
+    ty = y + pic_h + 6
+    put(x + 9, ty, kicker, face(F_SANS_BOLD, 8), ACCENT)
     ty += 10
-    hf = font(SERIF_BOLD, 13)
-    rows = wrap(head, hf, w - 16)
-    for r in rows[:2]:
-        text(x + 8, ty, r, hf, INK)
-        ty += 15
-    ty += 0.5
-    para(x + 8, ty, body, font(SERIF_TEXT, 9), w - 16, SOFT, 1.28, 3)
+    hf = face(F_SERIF_BOLD, 16)
+    for row in flow(head, hf, w - 18)[:2]:
+        put(x + 9, ty, row, hf, INK)
+        ty += 18.5
+    paragraph(x + 9, ty + 1, body, face(F_SERIF, 9.4), w - 18,
+              BODY_GREY, 1.24, 3)
     if why:
-        text(x + 8, y + h - 24, "» " + why, font(SANS_SEMI, 7.6), NAVY)
-    text(x + 8, y + h - 12, source, font(SANS_SEMI, 7), FAINT)
-    chip(x + w - 6, y + h - 14, chip_label, CHIP_COLORS[chip_label])
+        put(x + 9, y + h - 26, "WHY IT MATTERS  " + why,
+            face(F_SANS_MED, 7.8), DEEP_BLUE)
+    put(x + 9, y + h - 13, source, face(F_SANS_MED, 7.5), NOTE_GREY)
+    tag(x + w - 7, y + h - 15, tag_label, TAG_COLOURS[tag_label])
 
 
-# -------------------------------------------------------------------- map
-# coarse landmass blobs (x, y, rx, ry) in map-local 0..1 space
-LAND = [
-    (0.10, 0.30, 0.10, 0.16), (0.16, 0.42, 0.08, 0.10),   # N America
-    (0.20, 0.68, 0.055, 0.14),                              # S America
-    (0.47, 0.26, 0.06, 0.09), (0.52, 0.20, 0.09, 0.07),   # Europe/Russia
-    (0.50, 0.52, 0.07, 0.15),                               # Africa
-    (0.60, 0.30, 0.05, 0.06), (0.68, 0.34, 0.07, 0.10),   # MidEast/Asia
-    (0.78, 0.42, 0.05, 0.07), (0.86, 0.72, 0.06, 0.07),   # SE Asia/Aus
-    (0.64, 0.52, 0.035, 0.05),                              # India
+def mid_card(x, y, w, h, n, kicker, head, body, source, tag_label,
+             picture, fig_label, why=""):
+    rect(x, y, x + w, y + h, CARD_BG, HAIRLINE, 1)
+    pic_h = 42
+    PICTURES[picture](x + 1, y + 1, w - 2, pic_h)
+    numbered(x + 12, y + 12, n, 7)
+    figure_at(x + w - 7, y + 5, fig_label)
+    ty = y + pic_h + 4
+    put(x + 8, ty, kicker, face(F_SANS_BOLD, 7.3), ACCENT)
+    ty += 9
+    hf = face(F_SERIF_BOLD, 12.3)
+    for row in flow(head, hf, w - 16)[:2]:
+        put(x + 8, ty, row, hf, INK)
+        ty += 13.5
+    paragraph(x + 8, ty + 0.5, body, face(F_SERIF, 8.7), w - 16,
+              BODY_GREY, 1.25, 2)
+    if why:
+        put(x + 8, y + h - 17, "» " + why, face(F_SANS_MED, 7.4), DEEP_BLUE)
+    put(x + 8, y + h - 10, source, face(F_SANS_MED, 7), NOTE_GREY)
+    tag(x + w - 6, y + h - 14, tag_label, TAG_COLOURS[tag_label])
+
+
+# --------------------------------------------------------------------- map
+LAND_BLOBS = [
+    (0.10, 0.30, 0.10, 0.16), (0.16, 0.42, 0.08, 0.10),
+    (0.20, 0.68, 0.055, 0.14),
+    (0.47, 0.26, 0.06, 0.09), (0.52, 0.20, 0.09, 0.07),
+    (0.50, 0.52, 0.07, 0.15),
+    (0.60, 0.30, 0.05, 0.06), (0.68, 0.34, 0.07, 0.10),
+    (0.78, 0.42, 0.05, 0.07), (0.86, 0.72, 0.06, 0.07),
+    (0.64, 0.52, 0.035, 0.05),
 ]
-PINS = {1: (0.565, 0.26), 2: (0.795, 0.30), 3: (0.60, 0.34),
-        4: (0.43, 0.42), 5: (0.115, 0.33), 6: (0.65, 0.47),
-        7: (0.145, 0.42), 8: (0.42, 0.62), 9: (0.455, 0.36),
-        10: (0.125, 0.50), 11: (0.175, 0.30), 12: (0.575, 0.42),
-        13: (0.555, 0.50), 14: (0.615, 0.46), 15: (0.50, 0.24)}
+PIN_AT = {1: (0.565, 0.26), 2: (0.795, 0.30), 3: (0.60, 0.34),
+          4: (0.43, 0.42), 5: (0.115, 0.33), 6: (0.65, 0.47),
+          7: (0.145, 0.42), 8: (0.42, 0.62), 9: (0.455, 0.36),
+          10: (0.125, 0.50), 11: (0.175, 0.30), 12: (0.575, 0.42),
+          13: (0.555, 0.50), 14: (0.615, 0.46), 15: (0.50, 0.24),
+          16: (0.855, 0.68), 17: (0.52, 0.13), 18: (0.20, 0.13),
+          19: (0.605, 0.48)}
+PIN_SHIFT = {1: (0.03, -0.10), 3: (0.05, -0.06), 5: (-0.05, -0.06),
+             7: (-0.02, 0.10), 9: (-0.06, 0.06), 10: (-0.04, 0.08),
+             11: (0.04, -0.08), 12: (0.07, 0.02), 13: (0.02, 0.10),
+             14: (0.07, 0.08), 15: (-0.04, -0.08), 17: (-0.03, -0.09),
+             18: (0.03, -0.07), 19: (0.06, 0.09)}
 
 
-def draw_map(x, y, w, h):
-    rect(x, y, x + w, y + h, (232, 238, 240), RULE, 1)
-    text(x + 8, y + 5, "WHERE IT HAPPENED — PINS 1–15",
-         font(SANS_BOLD, 8), SOFT)
+def world_map(x, y, w, h):
+    rect(x, y, x + w, y + h, (232, 238, 240), HAIRLINE, 1)
+    put(x + 8, y + 5, "WHERE IT HAPPENED — PINS 1–19",
+        face(F_SANS_BOLD, 8), BODY_GREY)
     mx, my, mw, mh = x + 6, y + 20, w - 12, h - 38
     step = 4.6
-    yy = 0.0
-    while yy < 1.0:
-        xx = 0.0
-        while xx < 1.0:
-            inside = False
-            for (lx, ly, rx, ry) in LAND:
-                if ((xx - lx) / rx) ** 2 + ((yy - ly) / ry) ** 2 < 1.0:
-                    inside = True
+    fy = 0.0
+    while fy < 1.0:
+        fx = 0.0
+        while fx < 1.0:
+            on_land = False
+            for (lx, ly, rx, ry) in LAND_BLOBS:
+                if ((fx - lx) / rx) ** 2 + ((fy - ly) / ry) ** 2 < 1.0:
+                    on_land = True
                     break
-            if inside:
-                circ(mx + xx * mw, my + yy * mh, 1.15, (168, 158, 140))
-            xx += step / mw
-        yy += step / mh
-    OFF = {1: (0.03, -0.10), 3: (0.05, -0.06), 5: (-0.05, -0.06),
-           7: (-0.02, 0.10), 9: (-0.06, 0.06), 10: (-0.04, 0.08),
-           11: (0.04, -0.08), 12: (0.07, 0.02), 13: (0.02, 0.10),
-           14: (0.07, 0.08), 15: (-0.04, -0.08)}
-    for n, (fx, fy) in PINS.items():
-        txp, typ = mx + fx * mw, my + fy * mh
-        dx, dy = OFF.get(n, (0, 0))
-        lxp, lyp = txp + dx * mw, typ + dy * mh
+            if on_land:
+                dot(mx + fx * mw, my + fy * mh, 1.15, (168, 158, 140))
+            fx += step / mw
+        fy += step / mh
+    for n, (fx, fy) in PIN_AT.items():
+        pxp, pyp = mx + fx * mw, my + fy * mh
+        dx, dy = PIN_SHIFT.get(n, (0, 0))
+        lxp, lyp = pxp + dx * mw, pyp + dy * mh
         if dx or dy:
-            line(txp, typ, lxp, lyp, (150, 60, 50), 1)
-            circ(txp, typ, 1.8, RED)
-        pin(lxp, lyp, n, 7)
-    text(x + 8, y + h - 13, "8 = Clipper flyby, 20:14 UTC tonight",
-         font(SANS_SEMI, 7.5), FAINT)
+            seg(pxp, pyp, lxp, lyp, (150, 60, 50), 1)
+            dot(pxp, pyp, 1.8, ACCENT)
+        numbered(lxp, lyp, n, 7)
+    put(x + 8, y + h - 13, "8 = Clipper flyby, 20:14 UTC tonight",
+        face(F_SANS_MED, 7.5), NOTE_GREY)
 
 
-# ------------------------------------------------------------------- page
+# -------------------------------------------------------------------- page
 M = 14
-W = EDGE - 2 * M
+PAGE_W = SIDE - 2 * M
 
-text(M, 12, "THE WORLD IN ONE DAY", font(SANS_BOLD, 11), RED)
-text(EDGE - M, 12, "42 STORIES · 10 REGIONS · THU 3 DEC 2026",
-     font(SANS_BOLD, 10), SOFT, anchor="ra")
-text(EDGE / 2, 26, "Thursday 3 December 2026", font(SERIF_BLACK, 40),
-     INK, anchor="ma")
-text(EDGE / 2, 68,
-     "24 killed across Ukraine; Kim heads home; Nvidia's chief faces "
-     "the Senate today.",
-     font(SERIF_TEXT, 13.5), SOFT, anchor="ma")
+put(M, 12, "THE WORLD IN ONE DAY", face(F_SANS_BOLD, 11), ACCENT)
+put(SIDE - M, 12, "55 STORIES · 11 REGIONS · 19 PANELS · THU 3 DEC 2026",
+    face(F_SANS_BOLD, 10), BODY_GREY, "ra")
+put(SIDE / 2, 26, "Thursday 3 December 2026", face(F_SERIF_HEAVY, 40),
+    INK, "ma")
+put(SIDE / 2, 68,
+    "24 killed across Ukraine; Kim heads home; Nvidia's chief faces "
+    "the Senate today.",
+    face(F_SERIF, 13.5), BODY_GREY, "ma")
 
-# number strip
-ny = 88
-rect(M, ny, EDGE - M, ny + 40, NAVY)
-nums = [("24", "killed across Ukraine"), ("224", "feared dead off Mauritania"),
-        ("4,390", "Lebanon toll since March"), ("363–166", "Delhi lower-house vote"),
-        ("20:14 UTC", "Clipper closest approach"), ("4.5–2.5", "Sindarov leads Gukesh")]
-cw = W / 6
-for i, (big, small) in enumerate(nums):
-    cx = M + cw * i + cw / 2
+# the day in numbers
+strip_y = 88
+rect(M, strip_y, SIDE - M, strip_y + 40, DEEP_BLUE)
+day_numbers = [("24", "killed across Ukraine"),
+               ("224", "feared dead off Mauritania"),
+               ("4,390", "Lebanon toll since March"),
+               ("363–166", "Delhi lower-house vote"),
+               ("20:14 UTC", "Clipper closest approach"),
+               ("4.5–2.5", "Sindarov leads Gukesh")]
+cell = PAGE_W / 6
+for i, (big, small) in enumerate(day_numbers):
+    cx = M + cell * i + cell / 2
     if i:
-        line(M + cw * i, ny + 6, M + cw * i, ny + 34, (70, 90, 140), 1)
-    text(cx, ny + 4, big, font(COND_BLACK, 17), (255, 255, 255),
-         anchor="ma")
-    text(cx, ny + 25, small, font(SANS_SEMI, 7.5), (185, 200, 230),
-         anchor="ma")
+        seg(M + cell * i, strip_y + 6, M + cell * i, strip_y + 34,
+            (70, 90, 140), 1)
+    put(cx, strip_y + 4, big, face(F_COND_HEAVY, 17), WHITE, "ma")
+    put(cx, strip_y + 25, small, face(F_SANS_MED, 7.5),
+        (185, 200, 230), "ma")
 
-# timeline strip
-ty0 = ny + 44
-tl = [("01:59 AST", "Riyadh missile debris"), ("MORNING", "Kim crosses home"),
-      ("TODAY", "Delhi upper house votes"), ("14:00 UTC", "Chess Game 8"),
-      ("15:00 UTC", "Huang Senate hearing"), ("20:14 UTC", "Clipper flyby")]
-for i, (t1, t2) in enumerate(tl):
-    cx = M + cw * i + cw / 2
-    text(cx, ty0, t1, font(SANS_BOLD, 8), RED, anchor="ma")
-    text(cx, ty0 + 10, t2, font(SANS_SEMI, 7.5), SOFT, anchor="ma")
+# timeline
+tl_y = strip_y + 44
+beats = [("01:59 AST", "Riyadh missile debris"), ("MORNING", "Kim crosses home"),
+         ("TODAY", "Delhi upper house votes"), ("14:00 UTC", "Chess Game 8"),
+         ("15:00 UTC", "Huang Senate hearing"), ("20:14 UTC", "Clipper flyby")]
+for i, (when, what) in enumerate(beats):
+    cx = M + cell * i + cell / 2
+    put(cx, tl_y, when, face(F_SANS_BOLD, 8), ACCENT, "ma")
+    put(cx, tl_y + 10, what, face(F_SANS_MED, 7.5), BODY_GREY, "ma")
 
-# leads
-ly = ty0 + 24
-lh = 190
-lw = (W - 16) / 3
-lead_card(M, ly, lw, lh, 1, "1 · EUROPE · UKRAINE — WAR",
+# lead stories
+lead_y = tl_y + 20
+lead_h = 176
+lead_w = (PAGE_W - 16) / 3
+lead_card(M, lead_y, lead_w, lead_h, 1, "1 · EUROPE · UKRAINE — WAR",
           "24 killed as strikes hit Ukraine",
           "Ten dead in Kyiv, six at a Kharkiv bus station, four in "
           "Zaporizhzhia; 90+ hurt. A drone damaged Germany's embassy "
           "by the Opera; bassist Oleksandr Melnyk, 80, was killed.",
           "SOURCE: AFP · ARAB NEWS", "CONFIRMED", "kyiv", "24 DEAD",
           "Kharkiv mourns Thursday")
-lead_card(M + lw + 8, ly, lw, lh, 2, "2 · EAST ASIA · CHINA — DIPLOMACY",
+lead_card(M + lead_w + 8, lead_y, lead_w, lead_h, 2,
+          "2 · EAST ASIA · CHINA — DIPLOMACY",
           "Kim's train heads home Thursday",
           "First North Korean state visit since 1982 ends. Kim told Xi "
           "China ties are his top priority; KCNA shows the train "
           "leaving Beijing for Tianjin, bound for Dandong.",
           "SOURCE: KCNA · KOREA HERALD", "CONFIRMED", "kim", "44 YEARS",
           "Xi hails 'important consensuses'")
-lead_card(M + 2 * (lw + 8), ly, lw, lh, 3, "3 · MIDDLE EAST · LEBANON — LAW",
+lead_card(M + 2 * (lead_w + 8), lead_y, lead_w, lead_h, 3,
+          "3 · MIDDLE EAST · LEBANON — LAW",
           "UN: war crimes in Lebanon",
           "UN finds reasonable grounds against Israel: 23,000 homes "
           "destroyed, 4,390 killed since March. Hezbollah attacks on "
@@ -615,171 +686,198 @@ lead_card(M + 2 * (lw + 8), ly, lw, lh, 3, "3 · MIDDLE EAST · LEBANON — LAW"
           "SOURCE: OHCHR · AP", "OFFICIAL", "un", "4,390 DEAD",
           "Türk urges reparations, safe return")
 
-# mids
-my0 = ly + lh + 8
-mh = 144
-mw = (W - 24) / 4
-mids = [
+# sixteen illustrated cards
+mid_y = lead_y + lead_h + 4
+mid_h = 122
+mid_w = (PAGE_W - 24) / 4
+cards = [
     (4, "AFRICA · MAURITANIA", "224 feared dead off Mauritania",
-     "395 aboard from Bargny; 171 survived. Counts disputed — "
-     "the town counts its missing house to house.",
+     "395 aboard from Bargny; 171 survived. Counts disputed; "
+     "the town counts its missing.",
      "BBC · AP", "REPORTED", "boat", "224"),
     (5, "N. AMERICA · BUSINESS", "Buffett tributes: 'Oracle' dies at 96",
-     "Died Tue 1 Dec. His $1.2tn Berkshire trades on under Greg "
-     "Abel; shares barely moved.",
+     "Died Tue 1 Dec. His $1.2tn Berkshire trades on under "
+     "Greg Abel, shares flat.",
      "BERKSHIRE · BARRON'S", "CONFIRMED", "buffett", "96"),
     (6, "SOUTH ASIA · INDIA", "Delhi votes today: 178 vs 163",
-     "Upper house decides on 850 seats, 33% for women. Lower "
-     "house passed 363–166.",
+     "Upper house decides this evening: 850 seats, 33% for "
+     "women. Lower house 363–166.",
      "TIMES NOW · PTI", "TODAY", "delhi", "850"),
     (7, "N. AMERICA · TECH", "Huang faces Senate over chips",
-     "Nvidia's chief testifies alone today, 15:00 UTC. He is "
-     "said to have conceded chips reached China.",
+     "Nvidia's chief testifies alone today, 15:00 UTC, over "
+     "$13.3B in China-linked deals.",
      "REUTERS · BLOOMBERG", "TODAY", "nvidia", "$13.3B"),
     (8, "SPACE · SCIENCE", "Clipper slingshots past Earth",
      "20:14 UTC tonight, 3,200 km west of Africa; tests 9 "
-     "instruments en route to Jupiter.",
+     "instruments for Jupiter.",
      "NASA", "TODAY", "clipper", "20:14 UTC"),
     (9, "EUROPE · SPAIN", "Spain's right lines up 186 seats",
-     "PP 134 + Vox 52; PSOE 116. Sánchez quit as party chief; "
-     "Congress sits 23 Dec.",
+     "PP 134 + Vox 52; PSOE 116. Sánchez quit as party "
+     "chief; Congress sits 23 Dec.",
      "REUTERS · AL JAZEERA", "CONFIRMED", "spain", "186"),
     (10, "N. AMERICA · JUSTICE", "Court re-clears firing squad",
-     "Appeals judges lifted Hasan's stay Wed. Execution set "
-     "Thu 13:00 CT; Supreme Court may step in.",
+     "Appeals judges lifted Hasan's stay Wed. Execution "
+     "set Thu 13:00 CT at Fort Hood.",
      "AP · USA TODAY", "TODAY", "hasan", "13:00 CT"),
     (11, "N. AMERICA · U.S. LAW", "Epstein bill lands on Trump's desk",
-     "Senate unanimous Wed; House 419–4. Survivors could sue "
-     "the DOJ for withheld files.",
+     "Senate unanimous Wed; House 419–4. Survivors could "
+     "sue the DOJ for withheld files.",
      "REUTERS · CNN", "CONFIRMED", "epstein", "419–4"),
     (12, "MIDDLE EAST · FAITH", "Pope condemns church arson",
-     "Leo XIV calls Taybeh and Aboud attacks 'racist'; Israel "
-     "arrested 13, razed 6 outposts.",
+     "Leo XIV calls Taybeh and Aboud attacks 'racist'; "
+     "Israel arrested 13, razed 6 outposts.",
      "AP · VATICAN NEWS", "CONFIRMED", "pope", "13 HELD"),
     (13, "MIDDLE EAST · GAZA", "Storm floods 20,000 Gaza tents",
-     "Sewage water swamps camps; a baby died of cold, MSF "
-     "says. Meningitis fears rise.",
-     "AL JAZERA · MSF", "REPORTED", "gaza", "20,000"),
+     "Sewage water swamps camps; a baby died of cold, "
+     "MSF says. Meningitis fears rise.",
+     "AL JAZEERA · MSF", "REPORTED", "gaza", "20,000"),
     (14, "GLOBAL · MARKETS", "Oil near $95; Dow gains 322",
-     "LNG tanker Glasgow hit leaving Hormuz; Brent $95.33. "
-     "Bitcoin slips under $59,000.",
+     "LNG tanker Glasgow hit leaving Hormuz; Brent "
+     "$95.33. Bitcoin slips under $59k.",
      "REUTERS · UKMTO", "CONFIRMED", "markets", "$95"),
     (15, "EUROPE · CHESS", "Gukesh must win: Game 8 today",
      "Game 7 drew in 48 moves. Sindarov leads 4.5–2.5; "
-     "Gukesh has White at 14:00 UTC.",
+     "Gukesh has White, 14:00 UTC.",
      "FIDE · PTI", "TODAY", "chess", "4.5–2.5"),
+    (16, "OCEANIA · AUSTRALIA", "Extreme heat grips the east",
+     "Sydney high-30s Thu, 40°C in the west Fri; extreme "
+     "fire danger, trains slowed.",
+     "BOM · WEATHERZONE", "CONFIRMED", "heat", "40°C"),
+    (17, "EUROPE · ESTONIA", "Estonia seals its Russia border",
+     "Road crossings shut 6+ months; 760,000 crossings "
+     "end. Sabotage blamed on Moscow.",
+     "REUTERS · AP", "CONFIRMED", "border", "6+ MO"),
+    (18, "N. AMERICA · DEFENCE", "Pentagon: China tested space weapon",
+     "October test in low orbit can strike satellites, "
+     "US says; no debris left behind.",
+     "AP · REUTERS", "CONFIRMED", "orbit", "IN ORBIT"),
+    (19, "MIDDLE EAST · SAUDI ARABIA", "Missile debris hits Riyadh tower",
+     "Coalition says it destroyed a Houthi cruise missile "
+     "at 01:59; 4 injured in Olaya.",
+     "REUTERS", "CONFIRMED", "riyadh", "4 HURT"),
 ]
-WHY = {4: "8,200 reached Canaries in 12 days",
-       5: "$156.6bn stake to family foundation",
-       6: "Quota could start at 2029 election",
-       7: "House Intel hearing set for 9 Dec",
-       8: "~50 Europa flybys from 2031",
-       9: "Far right nears power since Franco",
-       10: "First US military execution in decades",
-       11: "Trump has 10 days to sign or veto",
-       12: "Italy weighs tougher settler sanctions",
-       13: "1.4m people still live in tents",
-       14: "Fed meets 9 Dec; hike odds near 94%",
-       15: "Sindarov needs 3 points for crown"}
-for i, (n, kick, head, body, src, chl, sc, bg) in enumerate(mids):
-    cx = M + (i % 4) * (mw + 8)
-    cy = my0 + (i // 4) * (mh + 8)
-    mid_card(cx, cy, mw, mh, n, f"{n} · {kick}", head, body,
-             "SOURCE: " + src, chl, sc, bg, WHY.get(n, ""))
+CONSEQUENCE = {
+    4: "8,200 reached Canaries in 12 days",
+    5: "$156.6bn stake to family foundation",
+    6: "Quota could start at 2029 election",
+    7: "House Intel hearing set for 9 Dec",
+    8: "~50 Europa flybys from 2031",
+    9: "Far right nears power since Franco",
+    10: "First US military execution in decades",
+    11: "Trump has 10 days to sign or veto",
+    12: "Italy weighs tougher settler sanctions",
+    13: "1.4m people still live in tents",
+    14: "Fed meets 9 Dec; hike odds near 94%",
+    15: "Sindarov needs 3 points for crown",
+    16: "GDP +1.9% missed forecasts Wed",
+    17: "Border review set for June",
+    18: "Berlin plans €6.7bn space package",
+    19: "Houthis claim 124 strikes in a day",
+}
+for i, (n, kick, head, body, src, tg, pic, fig) in enumerate(cards):
+    cx = M + (i % 4) * (mid_w + 8)
+    cy = mid_y + (i // 4) * (mid_h + 4)
+    mid_card(cx, cy, mid_w, mid_h, n, f"{n} · {kick}", head, body,
+             "SOURCE: " + src, tg, pic, fig, CONSEQUENCE.get(n, ""))
 
-# bottom: map + rail
-by = my0 + 3 * (mh + 8)
-bh = 148
-draw_map(M, by, 300, bh)
+# map + also-rail
+bot_y = mid_y + 4 * (mid_h + 4) + 2
+bot_h = 124
+world_map(M, bot_y, 300, bot_h)
 rail = [
-    (16, "TALLINN Estonia seals Russia border; 760k crossings end — Reuters"),
-    (17, "CALIFORNIA Search for man, 72, turns to recovery — AP"),
-    (18, "ORBIT Pentagon confirms China satellite-killer test — AP"),
-    (19, "TEHRAN Starlink row: SpaceX calls report 'false' — WaPo"),
-    (20, "CANBERRA GDP +1.9% misses forecast, slowest in a year — ABS"),
-    (21, "RIYADH Missile debris injures 4 at 01:59 — Reuters"),
-    (22, "PORT MORESBY Bougainville bid rejected 81–25 — Xinhua"),
-    (23, "MANDALAY School bus in ravine: 24 dead, 14 hurt — AP"),
-    (24, "GAZA CITY Two MSF watchmen killed; 17 staff dead — MSF"),
-    (25, "WASHINGTON Justices weigh rifle bans, ruling by June — Reuters"),
-    (26, "TEL AVIV Arrow-4 passes first flight test — Reuters"),
-    (27, "BRUSSELS Rubio warns war could spread to NATO — AP"),
-    (28, "NEW YORK Salesforce sinks 11% on weak forecast — Bloomberg"),
-    (29, "SEOUL Asia rally day 6: Kospi +1.19% — Reuters"),
-    (30, "TOKYO Yen 160.6; intervention watch rises — Reuters"),
-    (31, "KHARKIV City declares Thursday day of mourning — Ukrinform"),
-    (32, "MOSCOW Russia claims 850+ drones downed — Arab News"),
-    (33, "BARGNY Town counts its missing house to house — BBC"),
-    (34, "NEW DELHI Modi congratulates Feijóo on Spain win — ANI"),
-    (35, "SANAA Houthis claim 124 Saudi strikes in a day — Gulf News"),
-    (36, "WASHINGTON US crude stocks rise 3.3m barrels — EIA"),
-    (37, "LONDON Dollar index 104.92, high since Mar 2025 — Reuters"),
-    (38, "LONDON Gold holds near $3,640 on Fed bets — Reuters"),
-    (39, "MUMBAI GIFT Nifty +230 before RBI Friday — Business Std"),
-    (40, "SYDNEY 35°C Thu, 40°C west Fri; trains slow — BoM"),
-    (41, "BEIRUT UN: 8 Apr strikes hit 100+ places in 10 min — OHCHR"),
-    (42, "WASHINGTON Epstein sponsor Massie lost primary — Reuters"),
+    (20, "CALIFORNIA Man, 72: search turns to recovery — AP"),
+    (21, "TEHRAN Starlink row: SpaceX calls report 'false' — WaPo"),
+    (22, "CANBERRA GDP +1.9% misses forecast — ABS"),
+    (23, "PORT MORESBY Bougainville bid rejected 81–25 — Xinhua"),
+    (24, "MANDALAY School bus in ravine: 24 dead, 14 hurt — AP"),
+    (25, "GAZA CITY Two MSF watchmen killed; 17 staff dead — MSF"),
+    (26, "WASHINGTON Justices weigh rifle bans — Reuters"),
+    (27, "TEL AVIV Arrow-4 passes first flight test — Reuters"),
+    (28, "BRUSSELS Rubio warns war could spread to NATO — AP"),
+    (29, "NEW YORK Salesforce sinks 11% on forecast — Bloomberg"),
+    (30, "SEOUL Asia rally day 6: Kospi +1.19% — Reuters"),
+    (31, "TOKYO Yen 160.6; intervention watch rises — Reuters"),
+    (32, "KHARKIV City declares Thu day of mourning — Ukrinform"),
+    (33, "MOSCOW 850+ drones downed, Russia claims — Arab News"),
+    (34, "BARGNY Counts its missing house to house — BBC"),
+    (35, "NEW DELHI Modi congratulates Feijóo — ANI"),
+    (36, "SANAA Houthis claim 124 Saudi strikes — Gulf News"),
+    (37, "WASHINGTON US crude stocks rise 3.3m bbl — EIA"),
+    (38, "LONDON Dollar index 104.92, high since 2025 — Reuters"),
+    (39, "LONDON Gold holds near $3,640 on Fed bets — Reuters"),
+    (40, "MUMBAI GIFT Nifty +230; RBI Friday — Bus. Std"),
+    (41, "BEIRUT UN: Apr strikes hit 100+ places — OHCHR"),
+    (42, "WASHINGTON Massie lost his primary — Reuters"),
+    (43, "NEW YORK GivingTuesday: $4.4B, 43m givers — AP"),
+    (44, "DEARBORN Ford recalls 704k SUVs; 2 deaths — NHTSA"),
+    (45, "MUMBAI Sensex −852 Wed; rupee 92.97 — Hindu BL"),
+    (46, "BERLIN €6.7bn space defence plan by 2029 — Reuters"),
+    (47, "BANNU Bomb kills 3 children, wounds 10 — Reuters"),
+    (48, "OXFORD 'Slopaganda' word of the year — OUP"),
+    (49, "BANJUL Barrow vows term-limit constitution — Reuters"),
+    (50, "KINSHASA Ebola deaths 6,025; vaccine trial — WHO"),
+    (51, "ASUNCIÓN Ex-first lady charged — Reuters"),
+    (52, "SANTIAGO Chile fines 14 runners $48,560 — Reuters"),
+    (53, "ANKARA Syrian embassy reopens after 15 yrs — SANA"),
+    (54, "CAPE TOWN 122 bodies in funeral-fraud probe — SAPS"),
+    (55, "WASHINGTON Trump clears Syria military aid — AP"),
 ]
-rx = M + 308
-rw = EDGE - M - rx
-text(rx, by, "AND ALSO — STORIES 16–42", font(SANS_BOLD, 9.5), RED)
-colw = (rw - 10) / 2
-rf = font(SANS_TEXT, 8.6)
-rbf = font(SANS_BOLD, 8.6)
-rows_per_col = 14
+rail_x = M + 308
+rail_w = SIDE - M - rail_x
+put(rail_x, bot_y, "AND ALSO — STORIES 20–55", face(F_SANS_BOLD, 9.5), ACCENT)
+col_w = (rail_w - 16) / 3
+rail_f = face(F_SANS, 8.3)
+rail_bf = face(F_SANS_BOLD, 8.3)
 for i, (n, item) in enumerate(rail):
-    col = 0 if i < rows_per_col else 1
-    row = i if i < rows_per_col else i - rows_per_col
-    x0 = rx + col * (colw + 10)
-    y0 = by + 13 + row * 9.6
-    text(x0, y0, str(n), rbf, RED)
-    # dateline bold: first word(s) up to first lowercase-start word
+    col, row = i // 12, i % 12
+    x0 = rail_x + col * (col_w + 8)
+    y0 = bot_y + 12 + row * 9.4
+    put(x0, y0, str(n), rail_bf, ACCENT)
     words = item.split()
     dl = []
     for wd in words:
-        if wd.isupper() or wd in ("—",):
+        if wd.isupper():
             dl.append(wd)
         else:
             break
     dateline = " ".join(dl)
     rest = item[len(dateline):].strip()
-    dx = x0 + tw(str(n), rbf) + 3
+    dx = x0 + measure(str(n), rail_bf) + 3
     if dateline:
-        text(dx, y0, dateline, rbf, INK)
-        dx += tw(dateline, rbf) + 3
-    # truncate rest to fit column
-    while rest and tw(rest, rf) > colw - (dx - x0):
+        put(dx, y0, dateline, rail_bf, INK)
+        dx += measure(dateline, rail_bf) + 3
+    while rest and measure(rest, rail_f) > col_w - (dx - x0):
         rest = rest.rsplit(" ", 1)[0]
-    text(dx, y0, rest, rf, SOFT)
+    put(dx, y0, rest, rail_f, BODY_GREY)
 
 # still-to-come + date check + footer
-sy = by + bh + 6
-rect(M, sy, EDGE - M, sy + 15, (240, 234, 218), RULE, 1)
-text(M + 8, sy + 3,
-     "STILL TO COME TODAY (UTC): Delhi result · 14:00 Game 8 · "
-     "15:00 Huang hearing · 19:00 Hasan ruling · 20:14 Clipper flyby",
-     font(SANS_BOLD, 8.5), INK)
-dy = sy + 19
-rect(M, dy, EDGE - M, dy + 15, None, RED, 1)
-text(M + 8, dy + 3,
-     "DATE CHECK — NOT 3 DECEMBER: Buffett died 1 Dec (today: tributes) · "
-     "Kyiv struck Wed (today: counted) · Boat left 19 Nov, capsized 1 Dec · "
-     "UN report 1 Dec · Myanmar crash 29 Nov",
-     font(SANS_SEMI, 7.8), RED)
-text(M, dy + 19,
-     "Every story here happened or was first reported on Thursday 3 "
-     "December 2026 in some time zone; Wed-evening U.S./Europe news is "
-     "Thu in Asia. Sources named on each story.",
-     font(SANS_TEXT, 7.5), FAINT)
-text(M, dy + 29,
-     "HOW SURE: OFFICIAL = authority's word · CONFIRMED = 2+ outlets · "
-     "REPORTED = one outlet · TODAY = scheduled today · CLAIM = one side.",
-     font(SANS_TEXT, 7.5), FAINT)
-text(EDGE - M, dy + 29, "Scenes are original flat drawings",
-     font(SANS_TEXT, 7.5), FAINT, anchor="ra")
+soon_y = bot_y + bot_h + 6
+rect(M, soon_y, SIDE - M, soon_y + 15, (240, 234, 218), HAIRLINE, 1)
+put(M + 8, soon_y + 3,
+    "STILL TO COME TODAY (UTC): Delhi result · 14:00 Game 8 · "
+    "15:00 Huang hearing · 19:00 Hasan ruling · 20:14 Clipper flyby",
+    face(F_SANS_BOLD, 8.5), INK)
+check_y = soon_y + 19
+rect(M, check_y, SIDE - M, check_y + 15, None, ACCENT, 1)
+put(M + 8, check_y + 3,
+    "DATE CHECK — NOT 3 DECEMBER: Buffett died 1 Dec (today: tributes) · "
+    "Kyiv struck Wed (today: counted) · Boat capsized 1 Dec · "
+    "UN report 1 Dec · GivingTuesday was Tue · Myanmar crash 29 Nov",
+    face(F_SANS_MED, 7.8), ACCENT)
+put(M, check_y + 19,
+    "Every story here happened or was first reported on Thursday 3 "
+    "December 2026 in some time zone; Wed-evening U.S./Europe news is "
+    "Thu in Asia. Sources named on each story.",
+    face(F_SANS, 7.5), NOTE_GREY)
+put(M, check_y + 29,
+    "HOW SURE: OFFICIAL = authority's word · CONFIRMED = 2+ outlets · "
+    "REPORTED = one outlet · TODAY = scheduled today · CLAIM = one side.",
+    face(F_SANS, 7.5), NOTE_GREY)
+put(SIDE - M, check_y + 29, "Scenes are original flat drawings",
+    face(F_SANS, 7.5), NOTE_GREY, "ra")
 
-out_dir = os.path.dirname(os.path.abspath(__file__))
-small = page.resize((EDGE, EDGE), Image.LANCZOS)
-out_path = os.path.join(out_dir, "entry.png")
+here = os.path.dirname(os.path.abspath(__file__))
+small = canvas.resize((SIDE, SIDE), Image.LANCZOS)
+out_path = os.path.join(here, "entry.png")
 small.save(out_path, "JPEG", quality=88)
 print("wrote", out_path, os.path.getsize(out_path), "bytes")

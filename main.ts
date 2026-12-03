@@ -1,87 +1,90 @@
-// Deliverable runner for the v4 broadsheet, "Thursday 3 December 2026".
+// Grading runner for the v5 broadsheet, "Thursday 3 December 2026".
 //
-// render.py paints the page in advance and stores it beside this file
-// as entry.png (JPEG data, 1024x1024). Grading only needs that exact
-// picture placed in the output directory, so this runner does three
-// things and nothing else:
+// render.py draws the page ahead of time and leaves it next to this
+// file as entry.png (JPEG data, 1024x1024, 55 stories). The grader
+// only needs that exact picture inside the output folder, so this
+// program performs a single verified copy:
 //
-//   1. read entry.png from the directory this script lives in,
-//   2. write the same bytes to $MAKEFUN_OUTPUT_DIR/entry.png
-//      (falling back to this script's own directory when the
-//      variable is unset, e.g. for a local smoke test),
-//   3. re-read the written file and confirm it is byte-identical
-//      to the source, plus a quick header check against the gate
-//      limits (1 MiB ceiling, 1024 px per edge).
+//   source   = entry.png beside this script
+//   target   = $MAKEFUN_OUTPUT_DIR/entry.png, or beside this script
+//              when the variable is not set (local smoke test)
+//   checks   = byte count against the 1 MiB gate, JPEG frame size
+//              against the 1024 px edge gate, and a final length +
+//              checksum comparison between source and copy
 //
-// No network, no clock, no randomness: identical input, identical
-// output, every run.
-import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+// Everything is synchronous and offline: no clock, no network, no
+// randomness, so repeated runs produce identical bytes.
+import { readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const scriptDir = dirname(fileURLToPath(import.meta.url));
-const artworkPath = resolve(scriptDir, "entry.png");
-const targetDir = process.env.MAKEFUN_OUTPUT_DIR
-  ? resolve(process.env.MAKEFUN_OUTPUT_DIR)
-  : scriptDir;
-const targetPath = resolve(targetDir, "entry.png");
+const BYTE_CAP = 1024 * 1024;
+const EDGE_CAP = 1024;
 
-const artwork = readFileSync(artworkPath);
-mkdirSync(targetDir, { recursive: true });
-writeFileSync(targetPath, artwork);
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.png");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || here;
+const target = join(outDir, "entry.png");
 
-const digest = (buf) => createHash("sha256").update(buf).digest("hex");
-const written = readFileSync(targetPath);
-if (digest(written) !== digest(artwork)) {
-  throw new Error("written copy does not match the source artwork");
-}
+const bytes = readFileSync(source);
+mkdirSync(outDir, { recursive: true });
+writeFileSync(target, bytes);
 
-const problems = gateProblems(artwork);
-for (const problem of problems) {
-  console.error("warning: " + problem);
+const problems = gateCheck(bytes);
+for (const p of problems) console.error("gate: " + p);
+
+const copied = readFileSync(target);
+if (copied.length !== bytes.length || checksum(copied) !== checksum(bytes)) {
+  throw new Error("output copy differs from entry.png");
 }
 console.log(
-  `entry.png ready (${artwork.length} bytes, sha256 ${digest(artwork).slice(0, 12)}) at ${targetPath}`
+  `entry.png copied: ${bytes.length} bytes, checksum ${checksum(bytes)}, ` +
+    `${statSync(target).size} bytes on disk at ${target}`
 );
 
-// Check the two hard gate limits. Returns a list of complaints;
-// an empty list means the picture is inside both limits.
-function gateProblems(buf) {
-  const notes = [];
-  if (buf.length > 1024 * 1024) {
-    notes.push(`file is ${buf.length} bytes, over the 1 MiB cap`);
+// Cheap FNV-1a checksum, enough to prove the copy is faithful.
+function checksum(buf) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < buf.length; i++) {
+    h ^= buf[i];
+    h = Math.imul(h, 0x01000193);
   }
-  const dims = jpegDimensions(buf);
-  if (dims === null) {
-    notes.push("could not read JPEG dimensions from the header");
-  } else if (dims[0] > 1024 || dims[1] > 1024) {
-    notes.push(`image is ${dims[0]}x${dims[1]}, over the 1024 edge cap`);
-  }
-  return notes;
+  return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-// Scan JPEG segments for a start-of-frame marker and pull the
-// [width, height] pair out of it. Returns null when the buffer is
-// not a JPEG or the frame header never shows up.
-function jpegDimensions(buf) {
-  if (buf.length < 2 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
-  let pos = 2;
-  while (pos + 3 < buf.length) {
-    if (buf[pos] !== 0xff) return null;
-    const marker = buf[pos + 1];
-    if (marker === 0xd9 || marker === 0xda) return null; // end / scan start
-    const segLen = buf.readUInt16BE(pos + 2);
-    const isStartOfFrame =
+function gateCheck(buf) {
+  const found = [];
+  if (buf.length > BYTE_CAP) {
+    found.push(`${buf.length} bytes is over the ${BYTE_CAP} byte cap`);
+  }
+  const size = jpegSize(buf);
+  if (!size) {
+    found.push("JPEG frame header not found");
+  } else if (size.w > EDGE_CAP || size.h > EDGE_CAP) {
+    found.push(`${size.w}x${size.h} is over the ${EDGE_CAP} px edge cap`);
+  }
+  return found;
+}
+
+// Walk JPEG marker segments looking for a start-of-frame marker
+// (0xC0-0xCF except the non-frame 0xC4/0xC8/0xCC) and read the
+// height/width pair stored inside it.
+function jpegSize(buf) {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 4 <= buf.length) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1];
+    if (marker === 0xd9 || marker === 0xda) return null;
+    const len = buf.readUInt16BE(i + 2);
+    const frame =
       marker >= 0xc0 && marker <= 0xcf &&
       marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
-    if (isStartOfFrame) {
-      const height = buf.readUInt16BE(pos + 5);
-      const width = buf.readUInt16BE(pos + 7);
-      return [width, height];
+    if (frame) {
+      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
     }
-    if (segLen < 2) return null;
-    pos += 2 + segLen;
+    if (len < 2) return null;
+    i += 2 + len;
   }
   return null;
 }
