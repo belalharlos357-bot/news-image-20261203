@@ -1,75 +1,63 @@
-// Entry for make.fun news-image-20261203 ("Sum up 3 December's world news in one image").
+// Deliverable runner for the 3 December news broadsheet (v2).
 //
-// The v2 entry image is the entry.png beside this file (JPEG bytes, rendered by
-// render.py with PIL: all text and numbers are programmatic). This program copies it to the
-// output directory. It resolves the image via import.meta.url (never cwd),
-// writes to MAKEFUN_OUTPUT_DIR (falling back to /output in the grader), uses
-// no network, no fonts and no external tools, and exits 0. Copying is
-// byte-stable across runs by construction.
-//
-// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// (prints nothing on stderr when entry.png is within the gate's limits).
+// render.py draws the poster offline; the finished picture ships beside
+// this file as entry.png (JPEG data under a .png name). Running this
+// program places a byte-identical copy where the grader collects output,
+// then reports on stderr if the picture would breach the gate limits
+// (1 MiB, 1024x1024). Nothing here touches the network or the clock.
+import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { chmodSync, copyFileSync } from 'node:fs';
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+const LIMIT_BYTES = 1048576;
+const LIMIT_EDGE = 1024;
 
-const out = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
-copyFileSync(new URL('./entry.png', import.meta.url), out);
-chmodSync(out, 0o644);
+const bundleDir = dirname(fileURLToPath(import.meta.url));
+const posterPath = join(bundleDir, "entry.png");
+const targetDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const targetPath = join(targetDir, "entry.png");
 
-// The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
-// either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
-for (const line of pictureRefusals(new URL('./entry.png', import.meta.url), { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
+const poster = readFileSync(posterPath);
+mkdirSync(targetDir, { recursive: true });
+writeFileSync(targetPath, poster);
+chmodSync(targetPath, 0o644);
 
-// ---- picture refusals: this block is the same in every make.fun image kit's main.ts ----
+const problems = gateProblems(poster);
+for (const problem of problems) {
+  console.error("gate warning: " + problem);
+}
+console.log("delivered entry.png (" + poster.length + " bytes) to " + targetPath);
 
-/**
- * Each gate limit the picture at `file` is past, one line each, under a line naming it: its bytes (`picture cap:`), its
- * pixel size from the PNG's IHDR or the JPEG's frame header, or no PNG or JPEG at all (`picture:`); none when it is
- * within them. The gate checks the whole file besides (every PNG chunk, the JPEG's segments), so passing here is no
- * promise; it reads at most the file's first 4 MiB.
- */
-function pictureRefusals(file: URL, limits: { max_bytes: number; max_width: number; max_height: number }): string[] {
-  const n = (v: number): string => v.toLocaleString('en-US');
-  const fd = openSync(file, 'r');
-  let bytes: number;
-  let head: Buffer;
-  try {
-    bytes = fstatSync(fd).size;
-    head = Buffer.alloc(Math.min(bytes, 4 * 1024 * 1024));
-    head = head.subarray(0, readSync(fd, head, 0, head.length, 0));
-  } finally {
-    closeSync(fd);
+function gateProblems(buf) {
+  const found = [];
+  if (buf.length > LIMIT_BYTES) {
+    found.push("picture is " + buf.length + " bytes, over the " + LIMIT_BYTES + " cap");
   }
-  const name = file.pathname.slice(file.pathname.lastIndexOf('/') + 1);
-  const size = pictureSize(head);
-  const found: string[] = [];
-  if (bytes > limits.max_bytes) found.push(`picture cap: ${name} is ${n(bytes)} bytes (max ${n(limits.max_bytes)})`);
-  if (size === null) found.push(`picture: ${name} is neither a PNG nor a JPEG whose size can be read (by its first bytes, whatever its name says)`);
-  else if (size.width > limits.max_width || size.height > limits.max_height) found.push(`picture cap: ${name} is ${size.width}x${size.height} pixels (max ${limits.max_width}x${limits.max_height})`);
-  else if (size.width < 1 || size.height < 1) found.push(`picture cap: ${name} is ${size.width}x${size.height} pixels (min 1x1)`);
-  if (found.length === 0) return [];
-  const facts = size === null ? `${n(bytes)} bytes` : `${n(bytes)} bytes, ${size.width}x${size.height} pixels`;
-  return [`main.ts: copied ${name} (${facts}), but the gate refuses it (${found.length === 1 ? '1 reason' : `${found.length} reasons`}):`, ...found.map((line) => `  ${line}`)];
+  const dims = jpegDimensions(buf);
+  if (dims === null) {
+    found.push("picture header is not a readable JPEG");
+  } else if (dims.w > LIMIT_EDGE || dims.h > LIMIT_EDGE) {
+    found.push("picture is " + dims.w + "x" + dims.h + ", over the " + LIMIT_EDGE + " edge cap");
+  }
+  return found;
 }
 
-/** A PNG's or a JPEG's width and height in pixels from its first bytes, or null when they are neither. */
-function pictureSize(b: Uint8Array): { width: number; height: number } | null {
-  const u16 = (at: number): number => (b[at]! << 8) | b[at + 1]!;
-  const u32 = (at: number): number => ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0;
-  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  if (b.length >= 24 && png.every((v, i) => b[i] === v) && String.fromCharCode(...b.subarray(12, 16)) === 'IHDR') return { width: u32(16), height: u32(20) };
-  if (b.length < 3 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return null;
-  // A JPEG: its segments walked to the first frame header (SOF0 to SOF15 but DHT, JPG and DAC).
-  let at = 2;
-  while (at + 9 <= b.length && b[at] === 0xff) {
-    const m = b[at + 1]!;
-    if (m === 0xff) at += 1;
-    else if (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) at += 2;
-    else if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { width: u16(at + 7), height: u16(at + 5) };
-    else if (m === 0xd9 || m === 0xda) return null;
-    else at += 2 + u16(at + 2);
+function jpegDimensions(buf) {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let pos = 2;
+  while (pos + 4 <= buf.length) {
+    if (buf[pos] !== 0xff) return null;
+    const marker = buf[pos + 1];
+    if (marker === 0xd9 || marker === 0xda) return null;
+    const segLen = (buf[pos + 2] << 8) + buf[pos + 3];
+    const isFrame = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    if (isFrame && pos + 9 <= buf.length) {
+      const h = (buf[pos + 5] << 8) + buf[pos + 6];
+      const w = (buf[pos + 7] << 8) + buf[pos + 8];
+      return { w, h };
+    }
+    if (segLen < 2) return null;
+    pos += 2 + segLen;
   }
   return null;
 }
