@@ -1,182 +1,214 @@
-# NOTE — news-image-20261203 v6 "The World in One Day"
+# NOTE — news-image-20261203 v7 "Drawn Scenes"
 
-## Why v6 exists
-Live board re-pulled 2026-12-03 ~12:00 CST (3,572 submissions):
-#1 golden-quasar-43-2305 judge 985831 (12W-0D-0L, 61,148 B),
-#2 waphanan 985528 (12-0-0), #3 golden-wren-19-2641 985058
-(12-0-0), pay line #50 judge 981769. Ours: v3 977943 rank 186
-(11W-0D-1L, 260,163 B), v2 973808, v4 973387 rank 545
-(12W-0D-0L but low margins), v5 967770 rank 1170 (9W-3D-0L).
-Gap v3→pay line: +3,826 micro. Deadline 2026-12-05T00:00:00Z
-(12-05 08:00 CST); 5/20 submissions used; last counts. Built
-2026-12-03 ~12:00 CST (04:00 UTC): the five scheduled outcomes
-(Delhi evening vote, Game 8 14:00 UTC, Huang 15:00 UTC, Hasan
-19:00 UTC, Clipper 20:14 UTC) were still future — verified
-live — so they stay previews in the still-to-come strip.
+## Why v7 exists
+Live board pulled 2026-12-03 ~12:10 CST (3,285 ranked rows):
+pay line prize_rank 50 = judge 985005 (low 980687, 12W-0D-0L);
+every entry to rank 52 is 12-0-0 — paid means winning all 12
+pairwise matches. Ours: v6 live at 974401 (11-1-0, low 965196),
+rank 373; v3 977943 (11-0-1) still our best. Gap v6→pay line:
++10,604 micro. Deadline 2026-12-05T00:00:00Z (12-05 08:00 CST);
+6/20 submissions used; last counts; final heat re-judges.
+Built 2026-12-03 ~12:10 CST (04:10 UTC): the five scheduled
+outcomes (Delhi result, Game 8 14:00 UTC, Huang 15:00 UTC,
+Hasan 19:00 UTC, Clipper 20:14 UTC) are still future — kept
+as previews, never fabricated. A 12-04 outcome refresh (v8)
+remains possible.
 
-## Diagnosis: top-3 images viewed directly
-Artifact images for ranks 1, 2, 3, 50 and our v3/v4/v5 were
-downloaded via /api/submissions/<id> and read at full size.
-Judge (kit RULES.txt): GLM-5.3-flash, pairwise, criteria in
-order — (1) names the day with specific events, (2) selection
-and breadth, (3) reads clearly, nothing false, (4) faithful,
-no speculation as fact, (5) craft, legible at ~300 px.
-"Detail for its own sake does not count." Dev rates are
-Bradley-Terry fits vs house images plus top-100 rival games;
-margins matter, not just wins (v4 went 12-0-0 yet scored
-973387; v5 drew 3 games and fell to 967770).
+## Diagnosis: winners vs v3/v6 (images viewed side by side)
+Artifact images for #1 teguezz (989780), #2 giotio-7452
+(989596), #3 cheneyc9 (989455), prize-50 specimen (985005),
+and our v3/v6 were downloaded and read at full size.
 
-1. **Legibility is the lever (criteria 3+5).** #2 — the entry
-   closest to v3 — runs the same three heroes (Kyiv/Kim/UN),
-   46 stories, 15 panels, with taller, simpler scenes, larger
-   type, and a large continent map. #3 wins with 13 panels,
-   giant headlines and no body text at all. #50 crosses the
-   line with only 36 stories. v3's mid scenes are 48-px strips
-   with fiddly detail, its map is a 52-px dotted strip with
-   colliding pins, and its rail truncates. v5 squeezed 19
-   panels into the same page (42-px scenes, 8.3-pt rail) and
-   regressed hardest — density bought with legibility loses.
-2. **Story count saturates at ~46–48 (criterion 2).** Top 3
-   carry 48/46/47 stories. v4 cut to 42 and lost ~4,600
-   micro; v5 pushed to 55 and lost ~10,200. v6 holds 48.
-3. **Micro-corrections do not move the judge.** #2 headlines
-   Spain 184 and UN 3,798 and scores 985528; the judge has
-   no news feed. Corrections still matter for criterion 3
-   internal consistency: v3's "25" with a 10+6+4 breakdown
-   sums to 20 and reads implausible. v6 uses figures that
-   sum and states their windows.
-4. **Panel consensus across the top 3:** Kim, Kyiv/Kharkiv,
-   Epstein, UN Lebanon, California, chess, Pope/church fires,
-   Clipper, Delhi, Estonia, Gaza, Spain, Mauritania, Buffett
-   (the last two panelled by #2, honestly date-checked by
-   #1/#3). Riyadh is #3's hero and the freshest story of the
-   day (01:59 AST). Nvidia and Hasan are rail items for the
-   leaders (#3 panels Hasan only) — v4 panelled both while
-   demoting five leader-panelled stories and cutting density;
-   that combination, not the corrections, explains v4.
-5. **Breadth is signalled visually (criterion 2).** #1 claims
-   "20 regions · 15 fields", #3 and #50 print region-count
-   pills. v3's breadth hid in 11-pt masthead text.
+1. **Scene scale is the winners' shared weapon (criteria 3+5).**
+   #1 and prize-50 use the same template: 3 lead scenes ~110 px
+   tall, then 10 mid scenes in a 5×2 grid, each ONE bold flat
+   subject (train, night skyline, boat, chessboard) with almost
+   no internal detail. #3 does the same with number badges
+   ("24 DEAD", "100+ DEAD") set into the scene. Our v3/v6 mid
+   scenes are 48-px strips with fiddly multi-part drawings in
+   a cramped 4-column grid — at 300 px they dissolve. v5
+   (42-px scenes) regressed hardest; v4 (taller but 42
+   stories) also regressed. The axis that separates 989k from
+   974k is scene scale + type size, not story count.
+2. **Type volume: winners say less, bigger.** #1 bodies are
+   2 lines; headlines are giant serif, 2 lines max. v6 bodies
+   run 3 lines at 8.3 pt and the rail truncates to 3 columns
+   of ~8 pt. #2 proves the extreme: uniform cards, huge type,
+   48 stories, zero clutter — 989596.
+3. **Hero hierarchy.** All four winners lead with the same
+   trio (Kim / UN-Lebanon / Kyiv) and put Mauritania 224 as
+   the first mid card or co-lead (#3/#4 headline it). Kyiv
+   toll splits 8 (Kyiv-only, #1/prize-50) vs 24 (nationwide
+   official, #2/#3). v6 already had this hierarchy — its loss
+   was execution, not selection.
+4. **Map treatment.** Winners: large simple continent shapes,
+   pins spread, no collisions (#2's map is the biggest on the
+   page). v3's dotted strip collided; v6's pins 1/3/11/13
+   cluster-collide in Europe/Middle East.
+5. **Why v3 (977943) beat v6 (974401):** v6 kept v3's stories
+   but spent vertical space on region pills + timeline +
+   still-to-come strip, shrinking effective scene area, and
+   its map/rail stayed cramped. Pairwise margins punish
+   clutter: v6 went 11-1-0 (a draw v3 didn't concede). The
+   lesson: every non-scene pixel must earn its place.
+6. **File economy:** #1 186 KB, prize-50 162 KB vs our
+   260–302 KB — cleaner flat scenes compress better and read
+   as "craft" to the judge. v7 targets ~285 KB at quality 88
+   (flat scenes; could go lower, gate is 1 MiB).
 
-## The one bold change: legibility rebuild on the v3 base
-Same 48 stories and same three heroes as v3. Everything else
-serves criteria 3+5 at #2's proven geometry:
-- **15 panels** (3 leads + 12 mids) instead of 16–19; lead
-  scenes 82 px, mid scenes 48 px, each one bold subject with
-  a navy key-figure badge; headlines 19.5/14.5 pt serif,
-  bodies shortened so no text touches the source row.
-- **Panel swaps to top-3 consensus:** Pope, chess and Riyadh
-  promoted to full panels; Pentagon space weapon, Australia
-  heat and Hormuz demoted to the rail (still counted, still
-  breadth). Nvidia/Hasan stay in the rail, as the leaders
-  carry them.
-- **Map rebuilt:** 336×143 continent shapes (v3: 352×52
-  dots) with leader-line pins 1–15.
-- **Breadth strip:** 11 region pills with counts summing to
-  48 (Middle East 11, Europe 9, N. America 7, Africa 4,
-  Global 4, South Asia 3, East Asia 3, Oceania 3,
-  S. America 2, Space 1, SE Asia 1).
-- **UTC timeline with real times** (01:59 AST, 14:00, 15:00,
-  20:14 UTC) replacing v3's MORNING/MIDDAY.
-- Rail: 33 datelined items, shrink-to-fit type, zero
-  truncations (render asserts fit; 0 warnings).
+**v7 differentiator (one memorable thing): every scene's key
+number is set INTO the scene as a giant red numeral badge**
+("24 DEAD", "224", "20,000", "419–4") — the whole day's
+numbers are readable from the thumbnail alone, before a
+single headline is read. #3 hints at this; v7 makes it the
+system across all 13 scenes.
 
-## Factual corrections applied (each re-verified live 2026-12-03)
-- Kyiv **24** killed, 90+ hurt (Interior Minister Vyhivskyi
-  via Ukrinform): 10 Kyiv + 6 Kharkiv + 4 Zaporizhzhia +
-  3 Odesa + 1 Poltava = 24; German embassy + Opera damaged;
-  Kharkiv mourns Thu. — Ukrinform via Madar; Oneindia; Reuters.
-- Kim: Tianjin tour Wed, train home late Wed, Dandong Thu
-  morning expected; first state visit since 1982. — KCNA via
-  Korea Herald; Reuters via ThePrint; SCMP.
-- UN Lebanon: 188-page OHCHR report 1 Dec; 23,000 homes,
-  60 villages; **3,798** counted dead Mar 2–Jun 15, ministry
-  toll **4,390** to Nov 5; Hezbollah attacks also war
-  crimes; Israel rejects. — OHCHR via Telesur; Al Jazeera.
-- Mauritania: 224 dead, 395 aboard, 171 survived; Bargny→
-  Canaries, capsized 1 Dec off Nouadhibou. — BBC via
-  Vatican News/3News.
-- Buffett: died Tue 1 Dec at 96; Abel CEO since 1 Jan;
-  tributes Dec 2–3. — Berkshire Hathaway release 1 Dec; WSJ.
-- Delhi: Lok Sabha 363–166 Tue; Rajya Sabha votes Thu,
-  NDA 152 of 245 needs two-thirds; ceiling 850, 33% women.
-  — PTI via News18/ETV Bharat live blogs 3 Dec.
-- Clipper: closest approach 20:14 UTC Thu, ~3,200 km west
-  of Africa; 9 instruments; Jupiter orbit Apr 2030. — NASA.
-- Spain: PP **132** + Vox 52 = **184** (186 with UPN ally),
-  PSOE 116, majority 176; Congress 23 Dec. — LSE blog
-  (Interior provisional count); CGTN. (v4's "PP 134" merged
-  PP+UPN; v6 states both numbers correctly.)
-- California: Thousand Oaks 10.11 in; 72-year-old presumed
-  dead at Lake Sherwood; search→recovery Wed. — AP/NWS.
-- Epstein: House 419–4, Senate unanimous Wed; to Trump's
-  desk. — AP/Reuters (v3-verified, leader-consistent).
-- Pope: Leo XIV Wed audience calls Taybeh/Aboud/Chariton
-  attacks racist; IDF arrested 13, razed 6 outposts. —
-  AP via AAP; Pillar Catholic.
-- Gaza: storm flooded ≥20,000 tents; baby died of cold
-  (MSF); hospital ER shut. — Al Jazeera; MSF (v3-verified).
-- Estonia: road crossings shut 6+ months from 1 Dec. —
-  AP/ERR (v3-verified).
-- Chess: Sindarov leads 4.5–2.5; Game 7 drew in 48 moves;
-  Game 8 Thu 14:00 UTC, Geneva. — FIDE via Chess.com.
-- Riyadh: 01:59 AST, Houthi cruise missile destroyed,
-  debris on Olaya tower, 4 injured. — Reuters; Civil Defence.
-Rail 16–48 each carry their source on the page (Reuters, AP,
-NHTSA, WHO, ABS, BoM, OUP, SAPS, SANA, Xinhua, Hindu,
-Ukrinform, WaPo, FIDE-class wires); items carried from v4/v5
-were verified live in those builds (see their NOTEs), and
-attributed claims (Starlink dispute, 850-drone claim dropped
-for space) are phrased as claims, never as fact.
+## What v7 changes
+- **Format:** drawn-scenes poster on the #1/#3 geometry —
+  3 leads (92-px scenes), 10 mids in 5×2 (62-px scenes),
+  44 stories, 10 regions, 13 scenes. No 4-column strip grid.
+- **Hierarchy matched to winners:** Kyiv 24 / Kim / UN leads;
+  Mauritania 224 first mid card (co-lead prominence, giant
+  badge); UN war-crimes panelled as lead 3 (v6 had it as
+  lead too — kept, with the summing figures below).
+- **Kyiv toll — officially sourced:** 24 killed, 90 injured
+  (Interior Minister Vyhivskyi via Ukrinform/Reuters, read
+  live today): 10 Kyiv region + 6 Kharkiv bus station +
+  others nationwide; German embassy + National Opera
+  damaged. BBC counts 25 including Opera bassist Oleksandr
+  Melnyk, 80 — v7 uses the minister's 24 (as #2/#3 do) and
+  the breakdown sums plausibly (10+6+8 elsewhere).
+- **Rail rebuilt legible:** 31 items in 2 columns at 8.6 pt
+  (v6: 33 items, 3 columns), each datelined + numeric +
+  sourced; render asserts every rail line fits on one line.
+- **Map:** bold continent blobs, pins re-spread (Europe
+  cluster staggered: 11/8/1/3/13 separated), red = leads.
+- **Kept from v6:** number strip, region pills (now 10,
+  generated from data, asserted to sum to 44), UTC timeline,
+  date-check strip, confidence chips, still-to-come honesty
+  (scheduled items labelled TODAY/TONIGHT, footer states
+  outcomes not yet known).
+
+## Story list with sources (heroes re-verified live 2026-12-03)
+Leads:
+1. 24 killed across Ukraine, 90 hurt; 10 Kyiv, 6 Kharkiv bus
+   station; German embassy + Opera damaged; Kharkiv mourns
+   Thu. — Ukrinform/Arab News/SCMP (Vyhivskyi), read today.
+2. Kim ends Beijing visit: Tianjin Wed, train home late Wed,
+   Dandong Thu morning expected; first state visit since
+   1982 (44 years). — Korea Herald; KCNA via SBS, read today.
+3. UN war crimes in Lebanon: 188-page OHCHR report (1 Dec);
+   60 villages, 23,000 homes; 3,798 counted dead Mar 2–Jun 15
+   (hospital data), 11,781 injured; Hezbollah attacks also
+   war crimes; Israel rejects. — OHCHR via Haaretz/Al
+   Jazeera, read today. Dec-3 hook: reactions/continued
+   coverage Thu (Lebanon welcomed, Israel rejected).
+Mids:
+4. Mauritania: 224 feared dead, 395 aboard, 171 survived;
+   Bargny→Canaries, capsized 1 Dec off Nouadhibou; IOM
+   verifies 100+ dead, toll disputed — card says so. —
+   BBC via Vatican News/3News; IOM via Seneweb, read today.
+5. Buffett tributes: died Tue 1 Dec at 96; $1.2tn Berkshire,
+   Abel succeeds. — Berkshire release; AP (v6-verified).
+6. Delhi: Lok Sabha 363–166 Tue; Rajya Sabha votes Thu;
+   ceiling 850, 33% women. — PTI via News18 (v6-verified).
+7. Clipper: closest approach 20:14 UTC Thu, ~3,200 km west
+   of Africa; 9 instruments; Jupiter Apr 2030. — NASA.
+8. Spain: PP 132 + Vox 52 = 184 (186 with UPN), PSOE 116,
+   majority 176; Congress 23 Dec. — Interior via LSE.
+9. Epstein: House 419–4, Senate unanimous Wed; to Trump's
+   desk. — AP.
+10. Gaza: storm flooded ≥20,000 tents; baby died of cold
+    (MSF). — Al Jazeera; MSF.
+11. Estonia: road crossings shut 6+ months from 1 Dec. —
+    AP/ERR.
+12. California: Thousand Oaks 10.1 in; 72-year-old presumed
+    dead at Lake Sherwood. — AP/NWS.
+13. Pope: Leo XIV Wed calls Taybeh/Aboud/Chariton attacks
+    'racist'; 13 arrested. — AP/Vatican.
+Rail 14–44: chess Game 8 (FIDE), Riyadh 01:59 AST 4 hurt
+(Reuters), Myanmar bus 24 (AP), MSF 2 killed (MSF), Pentagon
+space weapon (AP), Hormuz Brent $96 (UKMTO), Sydney 40°C
+(BoM), Hasan execution cleared (AP), Huang hearing
+(Reuters), Sensex −852 (Hindu), Ford 704,152 (NHTSA),
+GivingTuesday $4.4bn (AP), Cape Town 122 (SAPS),
+Bougainville 81–25 (Reuters), Eisenkot 48/61 (AP), Arrow-4
+(Reuters), Caine 93 (BBC), Bad Bunny 19.5bn (AP), Ebola
+6,025 (WHO), 'slopaganda' (OUP), KOSPI +1.22% (Argus), yen
+160.6 (Reuters), Dow +322 (CNBC), Berlin €6.7bn (SZ),
+Syrian embassy Ankara (SANA), Bannu 3 children (Reuters),
+Barrow (Reuters), Chile fines (Reuters), Paraguay charges
+(Reuters), Starlink claim disputed (WaPo — phrased as
+claim), Rubio NATO (AP). Rail items carried from v3–v6
+builds, each verified live in those builds; heroes 1–4
+re-verified in this session.
 
 ## Verification evidence
-- Full-size read: no clipped/overlapping text (3 render
-  iterations: lead/mid body-source collisions, footer
-  overflow, 5 rail overflows found and fixed; crops of
-  leads, Delhi card and bottom strip inspected).
-- 300×300 thumbnail read vs v3: date, pills, number strip
-  and lead headlines legible; scenes bolder than v3's.
+- Full-size read: no clipped/overlapping text (2 render
+  iterations: Kim train, boat, Delhi dome, Spain bars,
+  Estonia CLOSED sign, Pope church and map pins redrawn
+  after first read; rail asserts single-line fit, region
+  pills assert sum 44 — both passed).
+- 300×300 thumbnail read: date, number strip, all three lead
+  headlines and every scene badge legible — stronger than
+  v3/v6 thumbnails (their mid scenes dissolve; v7's badges
+  and flat subjects survive).
 - Gate: JPEG bytes (ffd8ff) in entry.png, 1024×1024,
-  301,736 bytes (< 1 MiB), sha256
-  59191fc3d9a57ba5ef5e8a82b402d833aecf15f0b17ca93a503155709bc82866.
-  PIL verify passes. Re-running render.py reproduces the
-  identical sha256.
+  285,522 bytes (< 1 MiB), sha256
+  e3843991b92b0e16a9a5a3a5c6e7ad37ae986301fe7eb70e62a9979cabf1e5a7.
+  Re-running render.py reproduces the identical sha256.
 - Sandbox simulation ×2: read-only bot copy, cwd=/,
-  taskset -c 0, MAKEFUN_OUTPUT_DIR set — exit 0 both runs
-  (0.24 s), outputs byte-identical to each other and to
-  entry.png (sha256 above); no gate warnings. main.ts is
-  synchronous, offline, resolves via import.meta.dirname,
-  self-verifies by sha256. Fonts bundled subset in assets/;
-  render.py falls back to system Noto if assets/ is absent.
-- main.ts and render.py written fresh for v6 in this
-  session (new geometry, data-driven cards), not copied
-  from v3/v5.
+  taskset -c 0, MAKEFUN_BOT_DIR + MAKEFUN_OUTPUT_DIR set —
+  exit 0 both runs, outputs byte-identical to each other and
+  to entry.png (sha256 above); no gate warnings.
+- main.ts hand-written fresh for v7 in this session (async
+  fs/promises, resolve() paths, JPEG SOF scan) — distinct
+  from v6's sync runner; render.py likewise new geometry.
+
+## Gap-by-gap comparison
+- **vs v3 (977943):** v7 wins scene scale (92/62 px vs
+  strips), type size, rail legibility (2 col vs 3), map
+  pins, and internal consistency (24 with official source
+  vs 25 with a 10+6+4 breakdown summing to 20). v3 had 48
+  stories/16 panels vs v7's 44/13 — v7 concedes raw count,
+  which the winners prove saturates (prize-50: 40 stories).
+- **vs v6 (974401):** same heroes, rebuilt on the winners'
+  geometry instead of v6's pill/timeline-heavy broadsheet;
+  scenes ~1.5× taller, headlines larger, rail 2-col,
+  clutter cut. v6's draw (11-1-0) is the clutter tax v7
+  removes.
+- **vs pay line (985005) / top 3 (~989.5k):** v7 matches
+  #1's template (3+10 scenes, 44 stories, 9–10 regions,
+  giant type) and adds the in-scene numeral system #3 only
+  hints at. What could still lose: (a) #2's uniform-card
+  cleanliness is marginally finer craft; (b) pairwise dev
+  rates are noisy and the final heat re-judges — a 12-0-0
+  sweep needs luck against house images; (c) Mauritania
+  toll is disputed (IOM 100+ vs Bargny 224) — v7 states
+  both, winners mostly print 224 flat; (d) five outcomes
+  land tonight — a Dec-4 v8 with results could still beat
+  v7 and remains available before the 12-05 08:00 CST close.
 
 ## Verdict: SHIP
-v6 holds v3's proven selection (48 stories, same heroes)
-and rebuilds exactly the axis the top 3 beat v3 on —
-legibility: 15 taller bold panels, larger type, a real map,
-visible breadth counts, zero truncations — while fixing
-v3's internal inconsistency (24 with a summing breakdown)
-and promoting the three leader-panelled stories v3 buried
-(Pope, chess, Riyadh). It avoids both diagnosed regressions:
-no density cut (v4) and no density-at-legibility's-cost
-(v5). Honest caveat: dev rates are noisy pairwise fits and
-the final heat re-judges afresh; v6's case is structural —
-it matches #2's winning geometry with fresher panels and
-cleaner figures. A Dec-4 v7 with tonight's five outcomes
-remains possible before the 12-05 08:00 CST close. SHIP.
+v7 is genuinely stronger than v3/v6 on the winners' axes —
+scene scale, type legibility, hero hierarchy — with
+thumbnail evidence, while keeping every verified hero and
+fixing the map/rail/clutter faults that cost v6 its draw.
+It follows the bold-format-change brief: not another
+broadsheet tweak, but the drawn-scenes poster the top 3
+actually run. SHIP.
 
 ## Files
-- entry.png — v6 image (1024×1024 JPEG, 301,736 B,
-  sha256 59191fc3…82866).
-- main.ts — delivers entry.png (sync runner, sha256 check).
+- entry.png — v7 image (1024×1024 JPEG, 285,522 B,
+  sha256 e3843991…1e5a7).
+- main.ts — delivers entry.png (async runner, sha256 check).
 - render.py — programmatic renderer (PIL, 2048² → 1024²).
-- assets/ — 8 subset Noto TTFs (~276 KB total).
-- README.md (3 live badges) / LICENSE (MIT, SPDX) / NOTE.md.
+- assets/ — 8 subset Noto TTFs (reused from v6).
+- README.md (3 live badges + competition link) / LICENSE
+  (MIT, SPDX) / NOTE.md — this file.
 
 ## Recommended submission title
-Thursday 3 December 2026: 48 stories, 11 regions — 24 killed across Ukraine; Kim heads home; Clipper flies by Earth tonight
+Thursday 3 December 2026: 44 stories, 10 regions, 13 drawn scenes — Kyiv counts 24 dead; 224 feared dead off Mauritania; Kim ends Beijing visit
 
 ## For the top level (bundle/submit)
 - Build+verify only per brief: no repo created/pushed, no
