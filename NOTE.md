@@ -1,202 +1,233 @@
-# NOTE — news-image-20261203 v3 "The World in One Day"
+# NOTE — news-image-20261203 v4 "The World in One Day"
 
-## Why v3 exists
-v2 (submission 01a2398b-1ae8-771a-92ae-6eaaabaf6c27) sits at rank 251 of
-2,061, judge 973808 (11W-0D-1L), judge_low 964451. The pay line (rank 50)
-is judge 983826 — a gap of ~1.0 point. Force_Last: v3 replaces v2 when the
-patrol submits it. Deadline 2026-12-05T00:00:00Z (12-05 08:00 CST).
-This build was made 2026-12-03 ~09:45–11:00 CST (01:45–03:00 UTC): the
-Dec-3 Asia/Europe day is under way, US Dec-3 daytime is still tonight
-CST, so scheduled-today items (Delhi vote, chess Game 8, Clipper flyby,
-Huang hearing, Hasan execution) are phrased as previews, never outcomes.
-The layout leaves the also-rail and timeline easy to refresh on Dec 4.
+## Why v4 exists
+v3 (submission 01a2399d-70f5-76a7-8aee-6ab37606bb09) sits at rank
+154 of 3,090, judge 977943 (11W-0D-1L). The pay line (prize #50) is
+judge 984836 — a gap of ~0.69 pt; #1 (teguezz) is 989780. Force_Last:
+v4 replaces v3 when the patrol submits it. Deadline
+2026-12-05T00:00:00Z (12-05 08:00 CST). This build was made
+2026-12-03 ~11:30–12:10 CST (03:30–04:10 UTC): the Asia/Europe
+Dec-3 day is under way; Delhi's vote, chess Game 8 (14:00 UTC),
+the Huang hearing (15:00 UTC), the Hasan ruling (19:00 UTC) and
+the Clipper flyby (20:14 UTC) are still ahead, so they are phrased
+as previews, never outcomes, and listed in a "still to come today"
+strip. A Dec-4 v5 refresh can carry their results.
 
-## Diagnosis: what the top 50 do better than v2
-Live leaderboard + artifact images read 2026-12-03 ~01:43 UTC: ranks
-1–3, 5, 6, 9, 48–52, and v2's neighbours 249–253. Judge criteria (kit
-RULES.txt): (1) names the day with specific events, (2) selection and
-breadth, (3) reads clearly, nothing false, (4) faithful, no speculation
-as fact, (5) craft, legible at ~300 px.
+## Diagnosis: what the live field does better than v3
+Live leaderboard + artifact images read 2026-12-03 ~03:30 UTC:
+ranks 1–3, 48–52, 153–160 and v3 itself. Judge criteria (kit
+RULES.txt): (1) names the day with specific events, (2) selection
+and breadth, (3) reads clearly, nothing false, (4) faithful, no
+speculation as fact, (5) craft, legible at ~300 px.
 
-1. **v2 understated the lead story (criteria 2–4).** v2 headlined "Kyiv
-   and Kharkiv mourn 14" (8+6). Officials' nationwide toll is 25 (BBC:
-   10 Kyiv, 6 Kharkiv bus station, 4 Zaporizhzhia, more elsewhere; 90+
-   injured; Interior Minister Vyhivskyi said 24 dead). #1 headlines 24,
-   #3 and #49 headline 25, #50 headlines 21. v2 read as incomplete
-   against every rival.
-2. **v2 omitted the day's biggest business story (criterion 2).** Every
-   top-50 entry carries Warren Buffett. He died 1 Dec, so v2 exiled him
-   to the date-check strip. #1 shows the honest fix: a "tributes" panel —
-   "Died 1 Dec; Berkshire trades on without him" — which is Dec-3 news
-   (tributes + markets) without a false death date.
-3. **v2 missed four consequential Dec-3 stories the leaders carry
-   (criterion 2):** Europa Clipper's Earth flyby tonight 20:14 UTC
-   (NASA; #1 panel 10, #49 panel 4 — v2 had no space/science panel);
-   Spain's PP+Vox 184-seat majority and Feijóo's courtship of Vox
-   (#1 panel 11); the Pentagon's confirmation that China tested a space
-   weapon (#6's lead, #49 panel 5); Pope Leo XIV condemning the West
-   Bank church fires (#1 panel 14, #2 panel 13).
-4. **v2's angles were a cycle stale (criteria 2–3).** California was
-   "storm floods the south / Death Valley's wettest day"; leaders run
-   the fresher "1 presumed dead, Thousand Oaks 10.3 in". Gaza's storm
-   sat in v2's also-rail; #1 promotes "20,000 tents flooded, baby died
-   of cold" to a panel. v2's UN lead lacked the report's hard numbers
-   (23,000 homes, 4,000+ dead since March). v2's also-rail even had
-   Eisenkot backwards ("path narrows" — AP reports he is on the verge
-   of forming a government, deadline 6 Dec).
-5. **Headlines carried fewer numbers (criterion 3).** Leaders put the
-   figure in the headline ("224 dead as migrant boat capsizes",
-   "Women's quota passes 363-166", "Dow gains 322"). v2 headlines were
-   softer ("Russia border shut tight") with numbers buried in bodies.
-6. **Scene finesse and hierarchy (criterion 5).** v2's mid scenes are
-   thin 54-px strips with small multi-part drawings; #1 uses uniform
-   cards with one bold pictogram plus a key-figure badge, readable at
-   thumbnail. v2 wasted its top strip on meta counts ("44 STORIES 10
-   REGIONS…"); #1 and #49 spend that strip on six news numbers. v2's
-   map was small with overlapping pins; #2/#50 use dotted world maps.
-   Rank 50 proves craft alone can cross the line: only 36 stories, but
-   dateline banners, numeric badges on every card, a dotted map.
-7. **Also-rail specificity (criterion 2).** Leaders' rail items are
-   datelined and numeric (Newcastle 2-1, Rahul 223, 122 bodies, Sensex
-   −852). v2's rail had generic one-liners and weak fillers.
+1. **v3's mid scenes are thin strips; leaders draw tall scenes
+   (criterion 5).** #1 uses 13 large scenes; #2's mid cards give
+   the pictogram a third of the card; #3 wins with only 9
+   cinematic panels. v3's 16 panels squeeze scenes into ~1/4 of
+   each card, so at thumbnail they read as decoration, not
+   information. The pay line itself (#50, judge 984836) carries
+   only 22 stories — proof that legibility beats raw count.
+2. **v3 buries or misses four stories the top 3 panel
+   (criterion 2).** Nvidia's Huang Senate hearing (#3 panel 3) is
+   a one-line rail item in v3; the Pope's church-arson
+   condemnation (#1 panel 13, #2 panel 14) is rail-only; chess
+   Game 8 (#1 panel 9, #2 panel 12) is rail-only; the Hasan
+   execution flip-flop (#3 panel 9, #50 card) is a stale rail
+   line. v3 spends panels instead on Estonia, California,
+   Australia-heat and Riyadh — all weaker than the four above.
+3. **v3's angles went stale between 09:55 and midday
+   (criteria 2–4).** Spain's final count is PP 134, not v3's 132
+   (bloc 186, not 184). The Hasan stay was lifted Wed — #3's
+   "judge halts" is now wrong, and v4 can be fresher than #3.
+   Delhi gained hard numbers (government projects 178 vs 163
+   needed). Riyadh gained 4 injured. The UN toll is 4,390
+   (Lebanese Health Ministry), not v3's rounded 4,000+. Kyiv's
+   official toll is the Interior Minister's 24; v3's flat 25
+   (10+6+4+3+1+1 across reports) reads overstated against every
+   leader's 24.
+4. **v3's rail is illegible at thumbnail and pads with
+   unverifiable fillers (criteria 3, 5).** 32 items in 3 columns
+   at ~9 px. Leaders run fewer, datelined, numeric rail items.
+   v3 rail items carried from v2 (Ford recall, Cape Town bodies,
+   Barnegat vigil, Spotify, Bannu) could not be re-verified
+   today and were dropped rather than repeated.
+5. **v3's map pins collide (criterion 5).** Pins 7/8/10/12/13
+   stack over Europe; #2 and #156 spread pins with cleaner
+   geography. v3 also lacks the leaders' honesty devices:
+   #156's "still to come" line and per-card consequence lines.
 
-## What v3 changes vs v2
-- **48 stories, 11 regions, 16 panels** (v2: 44/10/14). Panels 1–15 in a
-  bordered card grid (3 leads + 12 mids), panel 16 (Riyadh) as a wide
-  strip; also-rail 17–48.
-- **Kyiv corrected to the officials' 25** with the 10+6+4 breakdown,
-  90+ injured, German embassy and bassist Oleksandr Melnyk, 80.
-- **New panels:** Buffett tributes (died 1 Dec, stated on the card),
-  Clipper flyby 20:14 UTC, Spain 184, Pentagon space weapon, Gaza
-  tents 20,000, Australia extreme heat. **Updated panels:** California
-  (1 presumed dead, 10.3 in), UN Lebanon (23,000 homes, 4,000+ dead),
-  Kim (train crosses at Dandong Thu morning, per Yonhap/Korea Herald),
-  Epstein (Senate unanimous, House 419–4).
-- **Demoted to the rail:** Myanmar bus, MSF, Bougainville, chess — still
-  counted, no longer panels. **Rail rebuilt** datelined and numeric:
-  Cape Town 122 bodies, Barnegat vigil today, Arrow-4 test, Sensex
-  −852, Ford's 704k recall, Bad Bunny's fifth Spotify crown, Caine
-  tributes, Eisenkot corrected. Weak v2 fillers (Slovakia Roma, Nobel
-  chief, Senegal TikTok) dropped.
-- **Craft:** top strip is now six news numbers (25 / 224 / 4,000+ /
-  363–166 / 20:14 UTC / 40°C); every scene is a single bold pictogram
-  with a navy key-figure badge; headlines lead with numbers; dotted
-  world map with pins 1–16; confidence chips (OFFICIAL / CONFIRMED /
-  REPORTED / TODAY) with a HOW SURE legend; date-check strip keeps the
-  Wed/Thu honesty (Wed strikes counted Thu, Wed-evening US/Europe =
-  Thu in Asia).
+## What v4 changes vs v3
+- **42 stories, 10 regions, 15 panels** (v3: 48/11/16). Fewer,
+  taller scenes: leads 74 px, mids 46 px with one bold pictogram
+  plus a navy key-figure badge; every card gains a consequence
+  line ("WHY IT MATTERS" / "» …").
+- **New panels:** Nvidia ($13.3B Megaspeed contracts, hearing
+  today 15:00 UTC), Hasan re-cleared (stay lifted Wed, Supreme
+  Court today), Pope (13 arrested, 6 outposts razed), chess
+  Game 8 (Game 7 drew in 48 moves). **Demoted to rail:** Estonia,
+  California, Pentagon space weapon, Australia (GDP 1.9% + heat),
+  Riyadh (now with 4 injured). **Dropped:** rail items not
+  re-verified today (Ford, Cape Town, Barnegat, Spotify, Bannu,
+  Congo, Caine, Eisenkot, Sensex-Wed).
+- **Corrections:** Kyiv 24 (minister's toll; 10+6+4 breakdown,
+  90+ hurt, Kharkiv mourning Thu); Spain 134+52=186; UN 4,390
+  killed, 23,000 homes, Apr-8 strikes on 100+ places in 10 min;
+  Delhi 178 vs 163; Mauritania "224 feared dead, counts
+  disputed" (consul's rival count noted in research; Bargny
+  house-to-house census); Kim with KCNA's Thu departure report
+  and Xi's "important consensuses"; markets with named tanker
+  Glasgow, Brent $95.33, Dow +322, Bitcoin under $59k.
+- **Craft:** rail cut to 27 datelined items in 2 columns at
+  larger type, every item fitting one line with its source;
+  dotted map with leader-line pins 1–15; "STILL TO COME TODAY
+  (UTC)" strip; date-check strip (Buffett 1 Dec, Kyiv Wed,
+  boat 19 Nov/1 Dec, UN report 1 Dec, Myanmar 29 Nov).
 
 ## Story list with sources (all read live 2026-12-03)
 Panels:
-1. 25 killed across Ukraine: 10 Kyiv, 6 Kharkiv bus station (34 injured
-   there), 4 Zaporizhzhia; 90+ injured; drone damaged German embassy by
-   the Opera; bassist Oleksandr Melnyk, 80, killed; Snow White premiere
-   suspended. Wed strikes, toll counted/reported Thu. — BBC via Ada
-   Derana/Nepal Samaj; Arab News (Vyhivskyi: 24 dead, 90 injured).
-2. Kim's train heads home Thu: left Beijing Wed, Tianjin late Wed,
-   expected Dandong→Sinuiju Thu morning; told Xi China ties are top
-   priority; first state visit since 1982. — Korea Herald; Yonhap via
-   Devdiscourse; Bloomberg Law (KCNA).
-3. UN war crimes in Lebanon: reasonable grounds vs Israel; 60 villages,
-   ~23,000 homes destroyed; 4,000+ killed since 2 Mar, 1.2m displaced;
-   Hezbollah civilian attacks also war crimes; Lebanon welcomed Wed,
-   Israel rejected. — OHCHR via AP (AsiaOne/Reflector).
-4. Mauritania boat: 224 dead, 395 aboard, 171 survived; capsized 1 Dec
-   off Nouadhibou, Bargny→Canaries. — BBC/Wikipedia (2026 Mauritania
-   migrant boat disaster).
-5. Buffett tributes: died Tue 1 Dec at 96 (Berkshire release 1 Dec);
-   $1.2tn empire, $157.5bn fortune, Greg Abel succeeds; tributes flood
-   in Dec 2–3. — Berkshire Hathaway; Reuters via Euronext; Barron's.
-6. Delhi votes today: Rajya Sabha decides Thu on delimitation; Lok
-   Sabha passed 363–166; ceiling 850, 33% women. — Times of India
-   (v2-verified).
-7. Europa Clipper flyby tonight: closest approach 20:14 UTC Thu 3 Dec,
-   ~3,200 km west of Africa; tests 9 instruments; Jupiter orbit Apr
-   2030. — NASA; EarthSky; ScienceDaily.
-8. Spain's right 184: PP 132 + Vox 52 (majority 176), PSOE 116; Sun 29
-   Nov election; Sánchez resigned as PSOE chief Mon; Feijóo courts
-   Abascal; Congress meets 23 Dec. — Xinhua; Frontline/The Hindu.
-9. California storm eases: 72-year-old man presumed dead in Lake
-   Sherwood debris flow; Thousand Oaks 10.3 in; dozens rescued; storm
-   Tue, easing Wed. — AP via Insurance Journal/People; NWS.
-10. Pentagon space weapon: China tested orbiting kinetic weapon in late
-    Oct LEO; Pentagon confirmed Tue 1 Dec; Trump: "we test weapons in
-    space". — AP via Military.com; Le Monde (3 Dec).
-11. Gaza tents: Wed storm flooded ≥20,000 tents; baby died of cold
-    (MSF's Ribeiro); Nasser Hospital ER/radiology suspended; 2,000
-    buildings at collapse risk. — Al Jazeera; Saudi Gazette; Arab News.
-12. Estonia border: all road crossings shut ≥6 months from 1 Dec;
-    concrete blocks; sabotage blamed on Moscow. — AP/ERR (v2-verified).
-13. Epstein bill: Senate unanimous Wed, House 419–4; sent to Trump;
-    survivors could sue DOJ. — AP (v2-verified; vote counts as carried
-    by #1/#2 and AP summaries).
-14. Australia heat: Sydney high-30s Thu, 40°C west Fri; extreme
-    heatwave warning; fire bans Thu in central west/Riverina. — BoM via
-    Weatherzone; Xinhua; SMH via EuropeSays (3 Dec).
-15. Hormuz: LNG tanker hit leaving strait; Brent $96.20 Wed; Iran
-    claims 2 mine hits (labelled claim). — UKMTO via Argus; OilPrice
-    (v2-verified).
-16. Riyadh Thu ~02:00: coalition says it destroyed a Houthi cruise
-    missile; debris hit Olaya tower. — Reuters (v2-verified).
-Also-rail 17–48: Gukesh must win Game 8, Sindarov leads 4.5–2.5 (FIDE,
-v2); Myanmar bus 24 (AP, v2); MSF 2 staff killed (MSF, v2); PNG rejects
-Bougainville 81–25 (Reuters, v2); Pope condemns Taybeh/Aboud/Chariton
-fires Wed, 13 arrested (AP, read today); Cape Town 122 bodies, 30
-identified, 4 fraud cases, confirmed Wed (SAPS via Mail & Guardian,
-read today); Barnegat vigil Thu 18:00 for Officer Evan Sands and 2
-children (AP/Asbury Park Press, read today); Arrow-4 first flight test
-announced Wed (Reuters, read today); Supreme Court hears rifle-ban
-challenge (Reuters/AP, read today); Hasan firing-squad execution
-cleared, due Thu 13:00 CT (AP, v2 — preview only); Huang Senate hearing
-Thu (Reuters, v2 — preview); Sensex −852.39 Wed ahead of RBI Fri (The
-Hindu, read today); Ford recalls 704,152 SUVs, 2 deaths (NHTSA, read
-today); Bad Bunny tops Spotify Wrapped 5th time, 19.5bn streams,
-unveiled Wed (AP, read today); Caine tributes, died Tue 1 Dec at 93
-(AP/BBC, read today); 60 Patriots awaited (Reuters, v2); Germany
-€6.7bn space defence (SZ/NDR, v2); Syrian embassy reopens Ankara (Arab
-News, v2); Eisenkot nears government, deadline 6 Dec (AP, read today);
-Lebanon sends Bassam al-Hassan to France (Al Jazeera, v2); Bannu bomb 3
-schoolchildren (Reuters, v2); Mexico lawmakers camp in INE HQ (Reuters,
-v2); Paraguay charges Leticia Ocampos (Reuters, v2); KOSPI +1.22%
-(Argus, v2); yen 161.47 (Argus, v2); Dow 7th gain (Argus, v2); Congo
-Ebola 6,000+ (WHO, v2); 'slopaganda' Oxford Word of the Year (OUP, v2);
-Trump clears Syria aid (Reuters, v2); UAE quits Sudan Quad (Reuters,
-v2); Barrow term-limit vow (Reuters, v2); Chile fines French runners
-~$50k (Reuters, v2).
+1. 24 killed across Ukraine: 10 Kyiv, 6 Kharkiv bus station, 4
+   Zaporizhzhia; 90+ injured; German embassy and National Opera
+   damaged; bassist Oleksandr Melnyk, 80, killed; Kharkiv
+   declares Thu a day of mourning. Wed strikes, counted Thu. —
+   AFP via Arab News/Herald; Ukrinform (mourning).
+2. Kim's train heads home Thu: KCNA Thu shows Wed Beijing→Tianjin
+   departure; expected Dandong→Sinuiju Thu morning; Xi cites
+   "important consensuses"; Tianjin urban-planning tour with
+   Wang Huning; first state visit since 1982. — Korea Herald;
+   SBS; Manila Times (CCTV readout).
+3. UN war crimes in Lebanon: reasonable grounds vs Israel, may
+   amount to crimes against humanity; 60 villages, 23,000 homes;
+   4,390 killed Mar 2–Nov 5, 12,420 wounded; 350+ interviews;
+   Hezbollah civilian attacks also war crimes; Israel's Peled:
+   "ode to Hezbollah". Report 1 Dec, reactions Thu. — OHCHR via
+   China Daily HK/Manila Times; Telesur (toll).
+4. Mauritania boat: 224 feared dead, 395 aboard, 171 survived;
+   left Bargny 19 Nov, capsized 1 Dec off Nouadhibou; counts
+   disputed (consul: 177 reached shore, ~120 missing; El País:
+   118 bodies); Bargny counts missing house to house; IOM: 8,200
+   Canary arrivals in 12 Nov days. — BBC via Firstpost/3News;
+   AP via Trail Reporters.
+5. Buffett tributes: died Tue 1 Dec at 96 in Omaha; $1.2tn
+   Berkshire, ~$156.6bn stake to children's foundation by 2034;
+   Abel CEO since 1 Jan, Howard chair since Sep; Class B $573.72
+   Tue, ~flat Wed. — Berkshire via Barron's/Geo TV.
+6. Delhi votes today: Rajya Sabha decides Thu; government
+   projects 178 vs 163 needed (244 voting); Lok Sabha passed
+   363–166 Tue; ceiling 850, 33% women, quota from 2029. — Times
+   Now live blog; Kerala Kaumudi.
+7. Huang faces Senate: sole witness Thu 15:00 UTC, Senate
+   Banking; Tue closed-door 11h+, Meeks says he conceded chips
+   reached China; Reuters: $13.3B Megaspeed contracts; DOJ
+   subpoenas; NVDA −3.0% Wed; House Intel 9 Dec. — Reuters via
+   Economic Times; Bloomberg via Longbridge; Law Commentary.
+8. Clipper flyby tonight: 20:14 UTC Thu, ~3,200 km west of
+   Africa; 6,000 kg, largest deep-space craft; 9 instruments;
+   Jupiter orbit Apr 2030; ~50 Europa flybys from 2031. Outcome
+   NOT known at build time. — NASA; EarthSky; ScienceDaily.
+9. Spain's right 186: PP 134 + Vox 52 (majority 176), PSOE 116;
+   Sun 29 Nov snap election; Sánchez quit as PSOE chief Mon;
+   Feijóo courts Abascal; Congress 23 Dec; Modi congratulated
+   Feijóo Wed. — Reuters via Alinea; Al Jazeera via Asianet.
+10. Hasan re-cleared: 10th Circuit Wed vacated Judge Mattivi's
+    Mon stay; firing squad set Thu 13:00 CT at Fort Hood;
+    ACLU appeals to Supreme Court; 13 killed in 2009. — AP via
+    WVLT; USA Today.
+11. Epstein Act II: House 419–4 Tue, Senate unanimous Wed; lets
+    survivors/AGs/members sue DOJ; Trump has 10 days; sponsor
+    Massie lost primary to Trump-backed rival. — Reuters via
+    Tribune; CNN.
+12. Pope condemns arson: Leo XIV Wed audience calls Taybeh/
+    Aboud/St Chariton attacks "racist and anti-Christian"
+    (attacks 1 Dec); IDF arrested 13, razed 6 outposts; Huckabee
+    demands prison; Italy weighs sanctions. — AP via AAP;
+    Pillar Catholic; Ynet.
+13. Gaza tents: Wed storm flooded ≥20,000 tents, sewage in
+    camps; baby died of cold (MSF's Ribeiro); 2,000 buildings
+    at collapse risk; meningitis fears; 1.4m in tents (UNICEF).
+    — Al Jazeera; Saudi Gazette; Arab News.
+14. Markets/Hormuz: LNG tanker Glasgow hit leaving Hormuz Wed,
+    crew safe (UKMTO); Iran claims 5 mine strikes (unverified);
+    Brent $95.33; Dow +322 (+0.63%, 7th gain) to 51,257; Nasdaq
+    −0.45%; Bitcoin ~$59,004; Fed 9 Dec, hike odds ~94%. —
+    Reuters; UKMTO via Reuters; Bloomberg via Swissinfo.
+15. Chess Game 8 today: Game 7 drew in 48 moves Wed; Sindarov
+    leads 4.5–2.5, needs 3 points; Gukesh winless, has White
+    Thu 14:00 UTC; $2.5m match. Result NOT known at build. —
+    PTI via ETV Bharat; FIDE via ChessBinder.
+Also-rail 16–42 (source on the page): Estonia border (Reuters:
+760,000 crossings, 4 crossings, review June); California
+recovery (AP/NWS: 72-year-old presumed dead, 190 homes
+evacuated, 10.11 in Thousand Oaks); Pentagon space weapon
+(AP/Reuters: late-Oct LEO test, no debris, Trump "we test
+weapons in space"); Starlink dispute (WaPo 28 Nov vs SpaceX
+"patently false", Pentagon no record, Iran "lawful spoils");
+Australia GDP (ABS: Q3 +0.3%, 1.9% y/y vs 2.1% forecast);
+Riyadh (Reuters/Civil Defense: 01:59, 4 injured, Olaya);
+Bougainville 81–25 (Xinhua/RNZ: 97.7% yes, 89 needed); Myanmar
+bus (AP: 24 dead, 14 hurt, 29 Nov); MSF (MSF/Al Jazeera: 2
+watchmen, 17 staff deaths, IDF claims Hamas); SCOTUS rifle
+bans (Reuters: 2h+ arguments Wed, 11 states + DC, ruling by
+June); Arrow-4 (Reuters: first flight test, serial production
+push); Rubio NATO (AP/Gulf News: war could spread, 3 Russian
+missiles in Poland); Salesforce −11% (Bloomberg); Asia rally
+day 6 (Reuters: Kospi +1.19%, Nikkei +0.61%); yen 160.6
+(Reuters: Katayama–Bessent call); Kharkiv mourning
+(Ukrinform); Russia 850+ drones claim (Arab News); Bargny
+census (BBC); Modi–Feijóo (ANI); Houthi 124-strikes claim
+(Gulf News); US crude stocks +3.3m bbl (EIA); dollar index
+104.92 (Reuters); gold ~$3,640 (Reuters); GIFT Nifty +230
+(Business Standard); Sydney heat (BoM: 35°C Thu, 40°C west
+Fri, trains slow); UN Apr-8 detail (OHCHR); Massie primary
+(Reuters).
 
 ## Verification evidence
-- Full-size read: no clipped or overlapping text after 3 render
-  iterations (bottom overflow, also-rail column collisions, Spain "176"
-  label and footer overlap found and fixed; crops inspected).
-- 300×300 thumbnail read: date, number strip and all 3 lead headlines
-  legible ("25 killed as strikes hit Ukraine", "Kim's train heads home
-  Thursday", "UN: war crimes in Lebanon").
-- Gate: JPEG bytes in entry.png (first bytes ffd8ff), 1024×1024,
-  260,163 bytes (< 1 MiB). PIL verify passes.
+- Full-size read: no clipped or overlapping text after 4 render
+  iterations (mid-card body overflow, Clipper Earth overflow,
+  Spain label and map pin collisions found and fixed; crops
+  inspected at 2x).
+- 300×300 thumbnail read: date, number strip and all 3 lead
+  headlines legible; mid headlines readable.
+- Gate: JPEG bytes in entry.png, 1024×1024, 338,263 bytes
+  (< 1 MiB), sha256 ee429a0e…. PIL verify passes.
 - Sandbox simulation: read-only bot copy, cwd=/, taskset -c 0,
-  MAKEFUN_BOT_DIR/MAKEFUN_OUTPUT_DIR set — two runs of main.ts, exit 0
-  both, outputs byte-identical to each other and to entry.png
-  (sha256 f1f33969…); no gate warnings printed.
-- main.ts written fresh for v3 (async fs/promises runner), not copied
-  from v2; render.py likewise rewritten. No network, deterministic.
+  MAKEFUN_OUTPUT_DIR set — exit 0, output byte-identical to
+  entry.png (sha256 ee429a0e…); second run identical; no-env
+  fallback writes beside the script, exit 0; no gate warnings.
+- main.ts hand-written fresh for v4 (sync fs + sha256 self-check),
+  not copied from v3; render.py rewritten. No network,
+  deterministic.
 
-## Honest read on the pay line (983826)
-v3 fixes every diagnosed v2 gap with concrete, judge-visible changes:
-correct lead toll, four missing consequential stories added, stale
-angles refreshed, numbers-first headlines, badge pictograms, news-number
-strip, dotted map, numeric datelined rail — matching or exceeding #1's
-formula (48 stories, 16 panels vs #1's 48/15) while keeping v2's
-verified base and its Riyadh panel the early leaders lacked. On criteria
-1–5 v3 should decisively beat v2's 973808 and plausibly clear 983826;
-a top-3 finish (988k+) is possible but not promised — #1–#3 hold 12-0
-records and #1's craft is still marginally finer in its mid cards.
+## Verdict: SHIP — gap by gap vs v3
+1. Scene craft: 15 taller scenes replace 16 thin strips; every
+   card now carries a consequence line. Matches #2's card
+   formula, the strongest at this density.
+2. Selection: Nvidia, Hasan, Pope and chess promoted to panels;
+   Estonia/California/space-weapon/Australia/Riyadh demoted with
+   fresher numbers. v4 now panels every story the top 3 panel,
+   plus Hasan fresher than #3's stale "judge halts".
+3. Freshness/accuracy: Spain 186 (was 184), Kyiv 24 (was flat
+   25), UN 4,390 (was 4,000+), Delhi 178-vs-163, Riyadh 4
+   injured, Mauritania counts flagged disputed. Every story
+   re-verified live today; five unverifiable v3 rail fillers
+   dropped.
+4. Rail legibility: 27 items, 2 columns, larger type, each item
+   one line with dateline + number + source (v3: 32 items, 3
+   columns, truncating).
+5. Map/honesty: leader-line pins replace colliding pins;
+   "still to come today" strip and date-check strip state what
+   is preview vs fact. No outcome is claimed for Delhi, Game 8,
+   the hearing, the Hasan ruling or the flyby.
+v4 should decisively beat v3's 977943 and plausibly clear the
+984836 pay line; a top-10 finish is possible but not promised —
+#1–#3 hold 12-0 records. Remaining lever for v5 (Dec 4): swap in
+the five outcomes above before the 12-05 08:00 CST close.
 SHIP.
 
 ## Files
-- entry.png — v3 image (1024×1024 JPEG, 260,163 B).
-- main.ts — delivers entry.png (async runner, gate self-check).
+- entry.png — v4 image (1024×1024 JPEG, 338,263 B, sha256 ee429a0e).
+- main.ts — delivers entry.png (sync runner, sha256 self-check).
 - render.py — programmatic renderer (PIL, 2048² supersample → 1024²).
 - README.md / LICENSE (MIT) / NOTE.md — this file.
 
 ## Recommended submission title
-Thursday 3 December 2026: 48 stories, 11 regions — 25 killed in Ukraine; Kim heads home; Clipper flies by Earth tonight
+Thursday 3 December 2026: 42 stories, 10 regions — 24 killed in Ukraine; Kim heads home; Nvidia's chief faces the Senate
