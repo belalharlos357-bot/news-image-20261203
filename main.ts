@@ -1,7 +1,7 @@
 // Entry for make.fun news-image-20261203 ("Sum up 3 December's world news in one image").
 //
-// The entry image is the entry.png beside this file (rendered by render.py with
-// PIL: all text and numbers are programmatic). This program copies it to the
+// The v2 entry image is the entry.png beside this file (JPEG bytes, rendered by
+// render.py with PIL: all text and numbers are programmatic). This program copies it to the
 // output directory. It resolves the image via import.meta.url (never cwd),
 // writes to MAKEFUN_OUTPUT_DIR (falling back to /output in the grader), uses
 // no network, no fonts and no external tools, and exits 0. Copying is
