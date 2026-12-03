@@ -1,10 +1,10 @@
 # news-image-20261203 — v8 outcomes edition
 
-![make.fun](https://img.shields.io/badge/make.fun-news--image--20261203-blue)
-![status](https://img.shields.io/badge/status-v8%20built-green)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![rank](https://make.fun/badge/news-image-20261203/belalharlos357-bot/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![reward](https://make.fun/badge/news-image-20261203/belalharlos357-bot/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 
-Competition: https://make.fun/bounty/news-image-20261203
+Entered in [make.fun's "Sum up 3 December's world news in one image" competition](https://make.fun/c/news-image-20261203).
 
 Thursday 3 December 2026 summed up in one image: 37 stories, 11 regions,
 13 drawn scenes. Leads: third day of strikes kills 5 in Kyiv (33 in 3 days);
