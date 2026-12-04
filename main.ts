@@ -1,41 +1,63 @@
+// Delivery runner for news-image-20261203 (v9 outcomes refresh).
+//
+// The competition image is produced ahead of time by render.py and
+// checked in next to this file as entry.png. At run time we only
+// have to hand that file to the judge: validate it, copy it into
+// the output directory, and prove the copy is byte-identical.
+
 import { createHash } from "node:crypto";
-import { copyFile, readFile } from "node:fs/promises";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const MAX_BYTES = 1024 * 1024; // competition cap: 1 MiB
+const SIDE = 1024; // competition canvas: 1024 x 1024
+
+function fail(message) {
+  throw new Error(`entry.png rejected: ${message} (v9 outcomes refresh)`);
+}
+
+// Read width/height out of the IHDR chunk (bytes 16..24 of a PNG).
+function pngSize(buf) {
+  if (buf.length < 24) fail("file too short to hold a PNG header");
+  for (let i = 0; i < PNG_SIGNATURE.length; i++) {
+    if (buf[i] !== PNG_SIGNATURE[i]) fail("missing PNG signature");
+  }
+  const ihdrTag = buf.toString("ascii", 12, 16);
+  if (ihdrTag !== "IHDR") fail(`first chunk is ${ihdrTag}, expected IHDR`);
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+function sha256(buf) {
+  return createHash("sha256").update(buf).digest("hex");
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const botDir = resolve(process.env.MAKEFUN_BOT_DIR ?? here);
 const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
-const src = join(botDir, "entry.png");
-const dst = join(outDir, "entry.png");
+const sourcePath = join(botDir, "entry.png");
+const targetPath = join(outDir, "entry.png");
 
-function isJpeg(buf) {
-  return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+if (!existsSync(sourcePath)) fail(`no entry.png under ${botDir}`);
+
+const image = readFileSync(sourcePath);
+const size = pngSize(image);
+if (size.width !== SIDE || size.height !== SIDE) {
+  fail(`expected ${SIDE}x${SIDE}, got ${size.width}x${size.height}`);
+}
+if (image.length > MAX_BYTES) {
+  fail(`${image.length} bytes exceeds the 1 MiB cap`);
 }
 
-function jpegSize(buf) {
-  let i = 2;
-  while (i + 9 < buf.length) {
-    if (buf[i] !== 0xff) break;
-    const marker = buf[i + 1];
-    const len = buf.readUInt16BE(i + 2);
-    if (marker >= 0xc0 && marker <= 0xc3) {
-      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
-    }
-    i += 2 + len;
-  }
-  return null;
-}
+mkdirSync(outDir, { recursive: true });
+copyFileSync(sourcePath, targetPath);
 
-const bytes = await readFile(src);
-if (!isJpeg(bytes)) throw new Error("entry.png is not JPEG data");
-const size = jpegSize(bytes);
-if (!size || size.width !== 1024 || size.height !== 1024) {
-  throw new Error(`entry.png must be 1024x1024, got ${JSON.stringify(size)}`);
+const delivered = readFileSync(targetPath);
+if (sha256(delivered) !== sha256(image)) {
+  fail("delivered copy does not match the checked-in image");
 }
-if (bytes.length > 1024 * 1024) throw new Error("entry.png exceeds 1 MiB");
-
-await copyFile(src, dst);
-const check = await readFile(dst);
-const sha = createHash("sha256").update(check).digest("hex");
-console.log(`wrote ${dst} (${check.length} bytes, sha256 ${sha})`);
+console.log(
+  `entry.png delivered: ${delivered.length} bytes, ` +
+    `${size.width}x${size.height} PNG, sha256 ${sha256(delivered)}`,
+);
