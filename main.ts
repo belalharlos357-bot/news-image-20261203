@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const PINNED_SHA256 =
-  "7fa5856726dd385e84a355ca1cc0a68594f225e324a432ba154e6f0c81b04460";
+  "1def54f7d2c1c3452758510df5242489d47981ffde19fc16831914e783fc7e88";
 const MAX_BYTES = 1024 * 1024;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

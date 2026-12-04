@@ -136,3 +136,44 @@ At/after 21:00Z (05:00 CST), once the Friday close is published:
 
 `newsimg1203-v10-src/`: main.ts, render.py, entry.png, README.md,
 NOTE.md, LICENSE, assets/ (8 subset Noto TTFs, reused from v9).
+
+## Fill record (loop 2026-12-05 04:47 CST)
+
+US_CLOSE_LINE filled with dual-sourced Friday closes: Dow 51,038
+(-0.23%), S&P 7,325 (-1.10%), Nasdaq 24,270 (-2.03%). Source: PR
+Newswire close commentary (Nasdaq -503.11, S&P -81.19, Dow -118.90),
+cross-checked against Thursday closes (51,156.87 / 7,405.98 /
+24,773.02), Russell week math (2,750.30 + 37.91 = 2,788.21 =
+2,778.70 + 9.51), VIX (18.46 + 1.53 = 19.99) and 10y ~5.00-5.01%
+(Reuters/Barchart/AP). Render/re-pin/sandbox/upload/bundle/check/
+submit pending LI execution-risk go-ahead (session trigger);
+placeholder bundle 60d42314 remains queued meanwhile.
+
+## Correction (loop 2026-12-05 05:07 CST)
+
+The 04:47 fill above used intraday levels, not final closes. The PR
+Newswire Stock Preachers commentary figures (Dow -0.23%, S&P -1.10%,
+Nasdaq -2.03%) match late-morning tape (10:01 ET Nasdaq -2.07%) and
+were syndicated as one source, not independent confirmation. Final
+4 p.m. ET closes, triple-sourced (JBizNews closing table vs Thu
+51,156.87/7,405.98/24,773.02; Barron's Dow -397pts/-0.8%, S&P -1.5%,
+Nasdaq -2.4%; IBD S&P -1.5%, Nasdaq -2.5%): Dow 50,760.79 (-396.08,
+-0.77%), S&P 7,297.07 (-108.91, -1.47%), Nasdaq 24,186.78 (-586.24,
+-2.37%). US_CLOSE_LINE corrected to "Dow 50,761 (-0.77%), S&P 7,297
+(-1.47%), Nasdaq 24,187 (-2.37%)". Pipeline still pending LI
+execution-risk go-ahead; render must use corrected line.
+
+## Fill completed (loop 2026-12-05 05:2x CST)
+
+Pipeline executed with the corrected line. Two fill-time fixes in
+render.py: (1) the rail red-outline guard now requires a non-empty
+US_CLOSE_SLOT (`if US_CLOSE_SLOT and US_CLOSE_SLOT in line`) — with
+the slot set to "" the old guard matched every rail line; (2) footer
+now reads "US close: official Friday 4pm ET closes, triple-sourced"
+instead of the pre-fill slot wording. Verification: render x3
+byte-identical, entry.png 601,896 bytes sha256
+1def54f7d2c1c3452758510df5242489d47981ffde19fc16831914e783fc7e88
+(1.18-1.24s each); main.ts re-pinned to that digest; sandbox sim x2
+(read-only copy, cwd=/, single core) byte-identical to entry.png.
+Full-size read: rail #43 prints the corrected close, no spurious
+outlines, all text legible.

@@ -28,9 +28,9 @@ OUT = os.path.join(HERE, "entry.png")
 # re-runs this file, re-pins the sha256 in main.ts and re-verifies.
 # Until then the slot renders as an explicit placeholder, never as a
 # fabricated close.
-US_CLOSE_SLOT = "[US_CLOSE_SLOT]"
+US_CLOSE_SLOT = ""
 US_CLOSE_LINE = (
-    "FRI US CLOSE " + US_CLOSE_SLOT + ": fills 21:00Z - slot held, no intraday print"
+    "FRI US CLOSE: Dow 50,761 (-0.77%), S&P 7,297 (-1.47%), Nasdaq 24,187 (-2.37%)"
 )
 
 # --- palette / type -------------------------------------------------------
@@ -566,7 +566,7 @@ def render():
         ry = y + row * 15 * S
         text = f"{i + 14}. {line}"
         assert d.textlength(text, font=rf) <= col_w, f"rail overflow #{i + 14}"
-        if US_CLOSE_SLOT in line:
+        if US_CLOSE_SLOT and US_CLOSE_SLOT in line:
             d.rectangle([rx - 3 * S, ry - 2 * S, rx + col_w, ry + 13 * S],
                         outline=RED, width=1 * S)
         d.text((rx, ry), text, font=rf, fill=(34, 34, 46))
@@ -575,7 +575,7 @@ def render():
     y = 990 * S
     d.line([16 * S, y, 1008 * S, y], fill=INK, width=2 * S)
     d.text((16 * S, y + 5 * S),
-           "Sources on every card. Game 9 result dual-sourced (PTI + Chess.com). US Fri close fills the marked slot at 21:00Z; no intraday print is shown as a close.",
+           "Sources on every card. Game 9 dual-sourced (PTI + Chess.com). US close: official Friday 4pm ET closes, triple-sourced.",
            font=F(SANS, 9), fill=GREY)
     d.text((16 * S, y + 19 * S),
            "news-image-20261203 - Thursday 3 December 2026 - rendered programmatically, all figures in code.",
