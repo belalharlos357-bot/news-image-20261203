@@ -1,63 +1,61 @@
-// Delivery runner for news-image-20261203 (v9 outcomes refresh).
+// news-image-20261203 v10 entrypoint.
 //
-// The competition image is produced ahead of time by render.py and
-// checked in next to this file as entry.png. At run time we only
-// have to hand that file to the judge: validate it, copy it into
-// the output directory, and prove the copy is byte-identical.
+// Copies the pre-rendered entry.png (Thursday 3 December 2026,
+// 43 stories / 11 regions / 13 drawn scenes) into MAKEFUN_OUTPUT_DIR
+// after proving the bytes are exactly the verified v10 image:
+// PNG signature, IHDR 1024x1024, size <= 1 MiB, and a pinned
+// sha256 that must match both the source and the written copy.
+// Any mismatch fails loudly instead of shipping a wrong image.
+//
+// Run: MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const MAX_BYTES = 1024 * 1024; // competition cap: 1 MiB
-const SIDE = 1024; // competition canvas: 1024 x 1024
+const PINNED_SHA256 =
+  "7fa5856726dd385e84a355ca1cc0a68594f225e324a432ba154e6f0c81b04460";
+const MAX_BYTES = 1024 * 1024;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-function fail(message) {
-  throw new Error(`entry.png rejected: ${message} (v9 outcomes refresh)`);
+function sha256(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
 }
 
-// Read width/height out of the IHDR chunk (bytes 16..24 of a PNG).
-function pngSize(buf) {
-  if (buf.length < 24) fail("file too short to hold a PNG header");
-  for (let i = 0; i < PNG_SIGNATURE.length; i++) {
-    if (buf[i] !== PNG_SIGNATURE[i]) fail("missing PNG signature");
+function verify(data: Buffer, label: string): void {
+  if (data.length === 0 || data.length > MAX_BYTES) {
+    throw new Error(`${label}: size ${data.length} outside 1..${MAX_BYTES}`);
   }
-  const ihdrTag = buf.toString("ascii", 12, 16);
-  if (ihdrTag !== "IHDR") fail(`first chunk is ${ihdrTag}, expected IHDR`);
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  if (!data.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error(`${label}: missing PNG signature`);
+  }
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  if (width !== 1024 || height !== 1024) {
+    throw new Error(`${label}: IHDR is ${width}x${height}, expected 1024x1024`);
+  }
+  const digest = sha256(data);
+  if (digest !== PINNED_SHA256) {
+    throw new Error(`${label}: sha256 ${digest} != pinned ${PINNED_SHA256}`);
+  }
 }
 
-function sha256(buf) {
-  return createHash("sha256").update(buf).digest("hex");
+function main(): void {
+  const botDir = process.env.MAKEFUN_BOT_DIR ?? ".";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? ".";
+  const source = readFileSync(join(botDir, "entry.png"));
+  verify(source, "source entry.png");
+
+  mkdirSync(outDir, { recursive: true });
+  const target = join(outDir, "entry.png");
+  writeFileSync(target, source);
+
+  const written = readFileSync(target);
+  verify(written, "written entry.png");
+  if (!written.equals(source)) {
+    throw new Error("written copy differs from source bytes");
+  }
+  console.log(`entry.png ${written.length} bytes sha256 ${sha256(written)}`);
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const botDir = resolve(process.env.MAKEFUN_BOT_DIR ?? here);
-const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
-const sourcePath = join(botDir, "entry.png");
-const targetPath = join(outDir, "entry.png");
-
-if (!existsSync(sourcePath)) fail(`no entry.png under ${botDir}`);
-
-const image = readFileSync(sourcePath);
-const size = pngSize(image);
-if (size.width !== SIDE || size.height !== SIDE) {
-  fail(`expected ${SIDE}x${SIDE}, got ${size.width}x${size.height}`);
-}
-if (image.length > MAX_BYTES) {
-  fail(`${image.length} bytes exceeds the 1 MiB cap`);
-}
-
-mkdirSync(outDir, { recursive: true });
-copyFileSync(sourcePath, targetPath);
-
-const delivered = readFileSync(targetPath);
-if (sha256(delivered) !== sha256(image)) {
-  fail("delivered copy does not match the checked-in image");
-}
-console.log(
-  `entry.png delivered: ${delivered.length} bytes, ` +
-    `${size.width}x${size.height} PNG, sha256 ${sha256(delivered)}`,
-);
+main();

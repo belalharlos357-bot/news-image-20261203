@@ -1,4 +1,4 @@
-# news-image-20261203 — v9 outcomes refresh
+# news-image-20261203 — v10 deadline refresh
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/belalharlos357-bot/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
@@ -9,29 +9,25 @@ Entered in [make.fun's "Sum up 3 December's world news in one image" competition
 Thursday 3 December 2026 summed up in one image: 43 stories, 11 regions,
 13 drawn scenes. Leads: third day of strikes kills 5 in Kyiv (33 in 3
 days); Delhi upper house passes 850-seat delimitation 177–65; Kim ends
-Beijing visit after 44 years. Outcomes refresh: the Game 8 draw
-(Sindarov leads Gukesh 5–3), NASA's confirmed Clipper slingshot at
-3,228 km, Huang's under-oath admission, and revised Kyiv, Gaza and
-Mauritania tolls replace every "still to come" line; four Friday
-outcomes are labelled FRI in the rail.
+Beijing visit after 44 years. v10 lands the last pending outcome: Game 9
+of the world chess championship finished as a 41-move draw on Friday,
+Sindarov leading Gukesh 5.5–3.5 after letting a winning position slip.
+Hasan's Supreme Court stay and the Epstein II bill are carried at their
+verified Friday status, and a marked slot is reserved for the Friday US
+market close at 21:00Z — no intraday figure is printed as a close.
 
 ## Run
 
 `node main.ts` copies the checked-in `entry.png` (1024×1024 PNG) to
-`$MAKEFUN_OUTPUT_DIR/entry.png` after verifying PNG signature, IHDR
-dimensions and the 1 MiB cap, then proves the copy byte-identical by
-sha256. `python3 render.py` regenerates `entry.png` deterministically
-from the story data and flat-scene drawing code in this repo (PIL,
-bundled subset Noto fonts in `assets/`).
+`MAKEFUN_OUTPUT_DIR` after verifying its PNG signature, dimensions,
+size limit and pinned sha256. `python3 render.py` redraws the image
+from the story data in code (Pillow; fonts in `assets/`).
 
-## Files
+## Layout
 
-- `entry.png` — the competition image (1024×1024 PNG).
-- `main.ts` — delivery runner with format/size/integrity self-checks.
-- `render.py` — programmatic renderer; every scene is original flat drawing.
-- `assets/` — subset Noto TTFs used by the renderer.
-- `NOTE.md` — fact-check table, v9-vs-v8 comparison, verification evidence.
-
-## License
-
-MIT. See `LICENSE`.
+- `main.ts` — entrypoint: verify + copy `entry.png`.
+- `render.py` — programmatic broadsheet renderer; all text and figures
+  live in code, with assertions on story counts and text fit.
+- `entry.png` — the rendered 1024×1024 image.
+- `NOTE.md` — fact sources, v10-vs-v9 comparison, verification evidence.
+- `assets/` — subset Noto fonts used by the renderer.
